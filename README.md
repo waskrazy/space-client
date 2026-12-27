@@ -32,7 +32,19 @@ To try an ID on one computer only, paste it in Settings instead. The sign-in is 
 
 ## Instances
 
-Click an instance's picture, or **Edit** beside its name, to change its name and picture.
+Click an instance's picture, or **Edit** beside its name, to change its name and picture. **Change version** checks your mods and packs first, then moves the instance to the version you pick.
+
+With the Windows installer, **Put on desktop** in an instance's options makes an icon that opens Space Client and presses Play for that instance.
+
+## Language
+
+Space Client follows your computer's language if it is English, Arabic, Spanish, French, German or Portuguese. Pick another in **Settings**. Some details, error messages and the editors under Create stay in English.
+
+## The icon by your name
+
+Players who use Space Client have a small rocket by their name, above their head and in the player list. Only other Space Client players see it. It works in Fabric instances on Minecraft 26.1.2 to 26.4: Play adds a small mod and Fabric API for it. It uses a spare bit in the game's own skin settings, so nothing is sent to a Space Client server. Some servers may not pass it on.
+
+Turn it off in **Settings** for every instance, or in the game under **Options, Skin Customization** for that instance. If you remove the mod, it stays removed.
 
 ## Background
 
@@ -64,7 +76,7 @@ Choose the site with the switch above the search box. Modrinth works straight aw
 
 ## New Minecraft versions
 
-An instance stays on its version until you change it in its **Version** tab. When a new version comes out you can stay where you are or try it in a new instance.
+An instance stays on its version until you change it with **Change version**. When a new version comes out you can stay where you are or try it in a new instance.
 
 The version list comes from Mojang while you use the app, so new Java versions show up by themselves and the app tells you when one is out. Bedrock updates through the Microsoft Store.
 
