@@ -4,10 +4,11 @@ A launcher for Minecraft Java and Bedrock. Pick any version, add mods, resource 
 
 ## Start it (Windows)
 
-1. Right-click the zip and choose **Extract All**.
-2. Open the folder and double-click **Start Space Client**.
+Open **Space-Client-Setup.exe**. It installs for your Windows account, puts an icon on the desktop and starts the app. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. To update, run a newer one. To remove the app, use **Installed apps** in Windows Settings; your instances and worlds stay.
 
-If you don't have Node.js 22.13 or newer, the first start downloads it (about 80 MB) from nodejs.org and checks it. Windows may warn about an unknown publisher because the app isn't signed.
+With the zip: right-click it, choose **Extract All**, open the folder and double-click **Start Space Client**.
+
+Windows may warn about an unknown publisher because the app isn't signed.
 On Mac or Linux, install Node.js 20+ and run `sh start.sh`.
 
 ## Signing in
