@@ -1,31 +1,57 @@
-# Rocket Launcher
+# Space Client
 
-A launcher for Minecraft: Java Edition. Pick any version, add mods, resource packs, shaders and modpacks, and get told when something is made for a different version.
+A launcher for Minecraft Java and Bedrock. Pick any version, add mods, resource packs, shaders and modpacks, and get told when something is made for a different version.
 
 ## Start it (Windows)
 
 1. Right-click the zip and choose **Extract All**.
-2. Open the folder and double-click **Start Rocket Launcher**.
+2. Open the folder and double-click **Start Space Client**.
 
 If you don't have Node.js 22.13 or newer, the first start downloads it (about 80 MB) from nodejs.org and checks it. Windows may warn about an unknown publisher because the app isn't signed.
 On Mac or Linux, install Node.js 20+ and run `sh start.sh`.
 
-You need to own Minecraft: Java Edition, and to have opened the official Minecraft Launcher and signed in once.
+## Signing in
+
+You need to own the edition you play. For Java, the app asks you to sign in before you can start: its button opens the official Minecraft Launcher, you sign in there, and the app moves on by itself. It reads only your player name from the official launcher, never your password, email or sign-in tokens. Bedrock uses the sign-in inside the game.
 
 ## How Play works
 
-By default Rocket Launcher sets up the version, loader and files, adds a profile to the official Minecraft Launcher and opens it. You press Play there. Close the official launcher before pressing Play in Rocket Launcher, because it only reads new profiles when it starts. Your other launcher profiles are not changed, and a backup is saved beside the file (`launcher_profiles.json.rocket-backup`).
+Space Client sets up the version, loader and files, adds an instance to the official Minecraft Launcher and opens it. You press Play there. If the official launcher is already open, the app offers to close it first, because it only reads new instances when it starts. Your other launcher instances are not changed, and a backup is saved beside the file (`launcher_profiles.json.rocket-backup`).
 
-### Optional: start the game directly
+### Starting the game instantly
 
-Mojang only lets approved apps sign in to Minecraft, so this needs an ID of your own:
+The app can also sign players in itself and start Minecraft without the official launcher. Mojang only allows that for apps on its approved list, so the owner of Space Client has to apply once:
 
 1. At portal.azure.com, open **App registrations**, choose **New registration**, and pick **Personal Microsoft accounts only**.
 2. Under **Authentication**, turn on **Allow public client flows**.
-3. Ask Mojang to approve the app ID with their form (linked from Minecraft Help, "Java Edition Game Service API").
-4. Once approved, paste the **Application (client) ID** in Rocket Launcher's Settings, sign in, and switch to **Directly from Rocket Launcher**.
+3. Send the **Application (client) ID** to Mojang with the form in the Minecraft Help article "Java Edition Game Service API Review or Application Process".
+4. Once approved, put the ID between the quotes in `src/app-id.js` and publish that version. Everyone who downloads it signs in inside the app, Play starts the game straight away, and skins change with one click.
 
-Your sign-in is stored in `account.json` in Rocket Launcher's folder. Don't share that file.
+To try an ID on one computer only, paste it in Settings instead. The sign-in is stored in `account.json` in Space Client's folder. Don't share that file.
+
+## Instances
+
+Click an instance's picture, or **Edit** beside its name, to change its name and picture.
+
+## Background
+
+In **Settings**, choose a photo or a color for the window. The photo stays on your computer.
+
+## Skins
+
+**Skins** keeps your Java skins. Add a PNG file of 64 by 64 pixels, or copy the skin of any player by name. **Wear** opens Mojang's skin page with the file ready to choose, or changes the skin at once when you are signed in inside the app.
+
+## Servers
+
+**Servers** lists public Java servers from Modrinth: the ones Modrinth App players joined most in the last two weeks, and the ones Modrinth users follow most. **Add** puts a server in an instance's multiplayer list, or installs the server's modpack if it needs one. The number of players online is what each server says about itself.
+
+## Screenshots
+
+**Screenshots** shows the pictures you take with F2 in every instance and in the official launcher. They stay on your computer.
+
+## Orbs and emotes
+
+Space Client is free, and so is everything in it. You get 500 orbs the first time you start the app and 50 for your first Play each day. Orbs unlock emotes, have no money value and can't be bought. Emotes are for Java and use the free Emotecraft mod, which the app adds for you. Press B in the game to use them. Other players need the mod to see them, and most servers need it too.
 
 ## Modrinth and CurseForge
 
@@ -37,6 +63,8 @@ Choose the site with the switch above the search box. Modrinth works straight aw
 
 ## New Minecraft versions
 
+An instance stays on its version until you change it in its **Version** tab. When a new version comes out you can stay where you are or try it in a new instance.
+
 The version list comes from Mojang while you use the app, so new Java versions show up by themselves and the app tells you when one is out. Bedrock updates through the Microsoft Store.
 
 ## Bedrock
@@ -45,12 +73,12 @@ On Windows, the **Bedrock** page starts Minecraft for Windows, joins servers, an
 
 ## What it checks
 
-| Type | How Rocket Launcher knows the version |
+| Type | How Space Client knows the version |
 | --- | --- |
 | Mods | The mod's own rules, plus its Modrinth listing |
 | Resource packs | The format number in `pack.mcmeta`, plus Modrinth |
 | Shaders | Modrinth only; shader files don't record a version |
-| Modpacks | The pack's index; each pack gets its own profile |
+| Modpacks | The pack's index; each pack gets its own instance |
 
 ## Limits
 
@@ -60,7 +88,9 @@ On Windows, the **Bedrock** page starts Minecraft for Windows, joins servers, an
 
 ## Files
 
-Everything is in `%APPDATA%\RocketLauncher`. Each profile's worlds are in `instances\<profile>\game\saves`. To remove Rocket Launcher, delete that folder, `%LOCALAPPDATA%\RocketLauncher` and this one. **That also deletes worlds in Rocket Launcher profiles.**
+Everything is in `%APPDATA%\SpaceClient`. Each instance's worlds are in `instances\<instance>\game\saves`. To remove Space Client, delete that folder, `%LOCALAPPDATA%\SpaceClient` and this one. **That also deletes worlds in Space Client instances.**
+
+If you used the app when it was called Rocket Launcher, your files stay in `%APPDATA%\RocketLauncher`, and the app keeps using them there.
 
 For developers: no dependencies. `npm test` runs the tests (needs a JDK).
 
