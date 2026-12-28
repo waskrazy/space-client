@@ -4,9 +4,9 @@ A launcher for Minecraft Java and Bedrock. Pick any version, add mods, resource 
 
 ## Start it (Windows)
 
-Open **Space-Client-Setup.exe**. It installs for your Windows account, puts an icon on the desktop and starts the app. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. To update, run a newer one. To remove the app, use **Installed apps** in Windows Settings; your instances and worlds stay.
+Right-click the zip, choose **Extract All**, open the folder and double-click **Start Space Client**. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. Keep the small black window open while you play; it closes when you close Space Client. To update, extract a newer zip. To remove the app, delete the folder. Your instances and worlds stay either way.
 
-With the zip: right-click it, choose **Extract All**, open the folder and double-click **Start Space Client**.
+If you used the older installer, remove that Space Client with **Installed apps** in Windows Settings. Your instances and worlds stay, and the zip finds them.
 
 Windows may warn about an unknown publisher because the app isn't signed.
 On Mac or Linux, install Node.js 20+ and run `sh start.sh`.
@@ -36,7 +36,7 @@ Your name and skin stand above your instances. The skin comes from Mojang by you
 
 Click an instance's picture, or **Edit** beside its name, to change its name and picture. **Change version** checks your mods and packs first, then moves the instance to the version you pick.
 
-With the Windows installer, **Put on desktop** in an instance's options makes an icon that opens Space Client and presses Play for that instance.
+On Windows, **Put on desktop** in an instance's options makes an icon that opens Space Client and presses Play for that instance.
 
 ## Language
 
