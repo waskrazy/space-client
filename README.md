@@ -32,6 +32,8 @@ To try an ID on one computer only, paste it in Settings instead. The sign-in is 
 
 ## Instances
 
+Your name and skin stand above your instances. The skin comes from Mojang by your player name. Click your name to change it.
+
 Click an instance's picture, or **Edit** beside its name, to change its name and picture. **Change version** checks your mods and packs first, then moves the instance to the version you pick.
 
 With the Windows installer, **Put on desktop** in an instance's options makes an icon that opens Space Client and presses Play for that instance.
@@ -108,3 +110,14 @@ If you used the app when it was called Rocket Launcher, your files stay in `%APP
 For developers: no dependencies. `npm test` runs the tests (needs a JDK).
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+## The start screen and Space Mods
+
+Fabric instances on Minecraft 26.3 and 26.4 get the Space Client start screen and a menu with small mods: FPS, armor, coordinates, crosshair and more.
+
+- Open the menu with **Space Mods** on the start screen or in the pause menu, or press **Right Shift** while you play.
+- **Resource Packs**, under Space Mods on the start screen, lists packs from modrinth.com that fit your Minecraft and that you don't have yet. Press **Add** to get one. **My packs** turns them on and off.
+- **Move things** lets you drag what's on the screen.
+- There are three profiles: Main, PvP and Building. Each keeps its own mods and places.
+- Want Minecraft's own start screen back? Turn off **Space Menu** in the menu.
+- Some servers have rules about mods like Damage Indicator, Hitbox or Reach Display. Check the rules of the server you play on.
