@@ -3,6 +3,9 @@ setlocal
 title Space Client
 cd /d "%~dp0"
 if not exist "src\server.js" goto notextracted
+rem The installer brings its own Node.js along
+set "NODE=%~dp0..\node\node.exe"
+if exist "%NODE%" goto run
 set "NODE=node"
 where node >nul 2>nul
 if errorlevel 1 goto portable

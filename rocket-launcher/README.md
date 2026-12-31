@@ -4,7 +4,9 @@ A launcher for Minecraft Java and Bedrock. Pick any version, add mods, resource 
 
 ## Start it (Windows)
 
-Right-click the zip, choose **Extract All**, open the folder and double-click **Start Space Client**. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. Keep the small black window open while you play; it closes when you close Space Client. To update, extract a newer zip. To remove the app, delete the folder. Your instances and worlds stay either way.
+**With the installer:** open **Space-Client-Setup.exe** and click through it. It brings Node.js along and puts Space Client on your desktop. To update, open a newer installer. To remove it, use **Installed apps** in Windows Settings.
+
+**With the zip:** right-click the zip, choose **Extract All**, open the folder and double-click **Start Space Client**. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. Keep the small black window open while you play; it closes when you close Space Client. To update, extract a newer zip. To remove the app, delete the folder. Your instances and worlds stay either way.
 
 If you used the older installer, remove that Space Client with **Installed apps** in Windows Settings. Your instances and worlds stay, and the zip finds them.
 
@@ -153,6 +155,6 @@ To build it yourself on Windows, with Node.js and a Java 25 JDK, and with Minecr
 
 1. Set `JDK_BIN` to the JDK's `bin` folder.
 2. Run `node icon-mod/build.js` and `node menu-mod/build.js`.
-3. Run `node download-page/build.js`.
+3. Run `node download-page/build.js`. For the installer too, install Inno Setup and set `NODE_DIR` to a folder with `node.exe` and `LICENSE` from nodejs.org.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
