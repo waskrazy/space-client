@@ -1,5 +1,5 @@
 'use strict';
-// Packs ../rocket-launcher into a zip and a one-file Windows installer, and builds the download page.
+// Packs ../rocket-launcher into a zip and a Windows installer, and builds the download page.
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const work = process.env.ROCKET_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'rocket-build-'));
 const top = path.join(__dirname, '..'), app = path.join(top, 'rocket-launcher'), web = path.join(top, 'website'), { makeZip } = require(path.join(app, 'src', 'zip.js')), version = require(path.join(app, 'package.json')).version;
@@ -23,15 +23,17 @@ const ico = Buffer.concat([head, ...pics]); fs.writeFileSync(path.join(app, 'ui'
 walk(app, 'Space Client/'); fs.mkdirSync(web, { recursive: true });
 const zip = makeZip(files); fs.writeFileSync(path.join(top, 'Space-Client.zip'), zip);
 
-// ---- the installer, made with the compiler that comes with Windows. Not on the website: scanners flag it, because it is new and unsigned
-const f = n => path.join(work, n), exe = path.join(top, 'installer', 'Space-Client-Setup.exe'), net = 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319';
-fs.mkdirSync(path.dirname(exe), { recursive: true }); fs.writeFileSync(f('icon.ico'), ico); fs.writeFileSync(f('app.zip'), zip); fs.writeFileSync(f('Setup.cs'), '\ufeff' + fs.readFileSync(path.join(__dirname, 'setup', 'Setup.cs'), 'utf8').replaceAll('@@VERSION@@', version));
-execFileSync(path.join(net, 'csc.exe'), ['/nologo', '/target:winexe', '/optimize+', '/platform:anycpu', `/out:${exe}`, `/win32icon:${f('icon.ico')}`, `/win32manifest:${path.join(__dirname, 'setup', 'app.manifest')}`, `/resource:${f('app.zip')},app.zip`, ...['System.IO.Compression.dll', 'System.Windows.Forms.dll', 'System.Drawing.dll'].map(r => `/r:${r}`), f('Setup.cs')], { stdio: 'inherit' });
+// ---- the installer, made with Inno Setup. ISCC is its compiler, NODE_DIR a folder with node.exe and LICENSE from nodejs.org
+const iscc = process.env.ISCC || path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Inno Setup 7', 'ISCC.exe'), node = process.env.NODE_DIR;
+if (node && fs.existsSync(iscc)) {
+  const def = { Version: version, App: app, Node: node, Out: process.env.SETUP_OUT || path.join(top, 'installer'), ...JSON.parse(process.env.SETUP_DEFINES || '{}') };
+  execFileSync(iscc, ['/Q', ...Object.entries(def).map(([k, v]) => `/D${k}=${v}`), path.join(__dirname, 'setup', 'setup.iss')], { stdio: 'inherit' });
+} else console.log('No installer: set NODE_DIR and install Inno Setup to build it');
 
 // ---- the page: the website links to the files beside it. The copy on this computer links to the website, because Windows blocks programs saved out of a local page
-const SITE = 'https://waskrazy.github.io/space-client/', setup = fs.readFileSync(exe), html = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8').replaceAll('@@SIZE@@', Math.ceil(zip.length / 1024)).replaceAll('@@VERSION@@', version), fill = z => html.replace('@@ZIP@@', () => z);
+const SITE = 'https://waskrazy.github.io/space-client/', html = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8').replaceAll('@@SIZE@@', Math.ceil(zip.length / 1024)).replaceAll('@@VERSION@@', version), fill = z => html.replace('@@ZIP@@', () => z);
 fs.writeFileSync(path.join(web, 'index.html'), fill('Space-Client.zip'));
 fs.writeFileSync(path.join(top, 'Download Space Client.html'), fill(`${SITE}Space-Client.zip`));
 fs.writeFileSync(path.join(web, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url></urlset>\n`);
 fs.writeFileSync(path.join(web, 'Space-Client.zip'), zip); fs.copyFileSync(path.join(app, 'README.md'), path.join(web, 'README.md'));
-console.log(`${files.length} files, zip ${zip.length} bytes, installer ${setup.length} bytes`);
+console.log(`${files.length} files, zip ${zip.length} bytes`);
