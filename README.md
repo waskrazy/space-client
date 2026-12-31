@@ -109,15 +109,50 @@ If you used the app when it was called Rocket Launcher, your files stay in `%APP
 
 For developers: no dependencies. `npm test` runs the tests (needs a JDK).
 
-Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+## Home
+
+**Home** has the big **LAUNCH GAME** button, the instance it starts, FPS Boost and the Space Mods profile. Switch instances with the name at the top left, on any page.
+
+## FPS Boost
+
+Pick **Off**, **High** or **Max** on Home. It works in Fabric instances and counts from the next start.
+
+- Play adds free speed mods (Sodium, Lithium, FerriteCore, EntityCulling and ImmediatelyFast) if the instance doesn't have them, and turns on Sodium's own speed settings.
+- On Minecraft 26.3 and 26.4, High and Max also draw less: you see less far, there are fewer particles and clouds, and far away animals, mobs, dropped items and chests are hidden. With Max, animals and mobs show from 32 blocks away.
+- How many FPS you get depends on the computer, the world and your other mods. Turn it **Off** to get your own settings back.
 
 ## The start screen and Space Mods
 
-Fabric instances on Minecraft 26.3 and 26.4 get the Space Client start screen and a menu with small mods: FPS, armor, coordinates, crosshair and more.
+Fabric instances on Minecraft 26.3 and 26.4 get the Space Client start screen and a menu with 79 small mods: FPS, armor, coordinates, crosshair and more. Every one has its own settings.
 
 - Open the menu with **Space Mods** on the start screen or in the pause menu, or press **Right Shift** while you play.
-- **Resource Packs**, under Space Mods on the start screen, lists packs from modrinth.com that fit your Minecraft and that you don't have yet. Press **Add** to get one. **My packs** turns them on and off.
+- **Start screens:** the button with two arrows in the top corner switches between the start screens.
+- **Background:** the picture button lets you pick a space scene, one of your photos, one of your worlds or a server, then zoom, move, dim or blur it. Pictures of your worlds and servers are taken while you play and stay on your computer.
+- **Your character:** the person button puts it on the left or the right and picks an emote and an animation. Only you see it.
+- **Joining a server** shows its name, address and picture.
+- **Resource Packs** lists packs from modrinth.com that fit your Minecraft and that you don't have yet. Press **Add** to get one. **My packs** turns them on and off.
 - **Move things** lets you drag what's on the screen.
-- There are three profiles: Main, PvP and Building. Each keeps its own mods and places.
+- There are three profiles: Main, PvP and Building. Each keeps its own mods and places. Switch them in the menu, or on Home before you play.
 - Want Minecraft's own start screen back? Turn off **Space Menu** in the menu.
 - Some servers have rules about mods like Damage Indicator, Hitbox or Reach Display. Check the rules of the server you play on.
+
+## The code
+
+Space Client is open source under the MIT license, so anyone can read it, check it and change it: https://github.com/waskrazy/space-client
+
+| Folder | What it is |
+| --- | --- |
+| `rocket-launcher` | The app. `src` does the work, `ui` is what you see, `test` has the tests |
+| `menu-mod` | The start screen, Space Mods and the in-game part of FPS Boost |
+| `icon-mod` | The rocket by your name |
+| `download-page` | Makes the zip, the website and a Windows installer |
+
+The zip holds the files of `rocket-launcher` as they are. The two `.jar` files in `mods` are built from `menu-mod` and `icon-mod`.
+
+To build it yourself on Windows, with Node.js and a Java 25 JDK, and with Minecraft 26.1.2, 26.2, 26.3 and 26.4 started once with Fabric in the official launcher:
+
+1. Set `JDK_BIN` to the JDK's `bin` folder.
+2. Run `node icon-mod/build.js` and `node menu-mod/build.js`.
+3. Run `node download-page/build.js`. For the installer too, install Inno Setup and set `NODE_DIR` to a folder with `node.exe` and `LICENSE` from nodejs.org.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
