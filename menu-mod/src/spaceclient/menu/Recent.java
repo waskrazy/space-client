@@ -39,7 +39,7 @@ public final class Recent {
         for (Item i : s) i.made = Pics.read(i.server.getIconBytes()); servers = List.copyOf(s);
         try { var src = mc.getLevelSource(); src.loadLevelSummaries(src.findLevelCandidates()).thenAccept(w -> { List<Item> o = new ArrayList<>(); for (LevelSummary x : w) if (x.primaryActionActive()) { Item i = new Item(x); if (o.size() < 12) i.made = Pics.read(x.getIcon()); o.add(i); } o.sort(Comparator.comparingLong((Item i) -> -i.time)); worlds = List.copyOf(o); }); } catch (Exception e) { worlds = List.of(); }
         ServerStatusPinger p = pinger = new ServerStatusPinger(); // the same question the Multiplayer screen asks: how many players, and which logo
-        for (Item i : s.subList(0, Math.min(4, s.size()))) CompletableFuture.runAsync(() -> { try { p.pingServer(i.server, () -> i.made = Pics.read(i.server.getIconBytes()), () -> { }, EventLoopGroupHolder.remote(mc.options.useNativeTransport())); } catch (Exception e) { /* offline */ } });
+        for (Item i : s.subList(0, Math.min(4, s.size()))) CompletableFuture.runAsync(() -> { try { p.pingServer(i.server, () -> i.made = Pics.read(i.server.getIconBytes()), () -> { }, EventLoopGroupHolder.remote(mc.options.useNativeTransport())); } catch (Exception e) { /* offline */ } }, Work.POOL);
     }
     static void tick() { if (pinger != null) pinger.tick(); }
     static void stop() { if (pinger != null) { pinger.removeAll(); pinger = null; } }

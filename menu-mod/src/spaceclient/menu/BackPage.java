@@ -17,7 +17,7 @@ public class BackPage extends Page {
     public BackPage(Screen back) { super(back, Component.literal("Background")); Recent.load(); if (tab < 0) tab = Pics.tabOf(Pics.choice()); look(); }
     private void look() {
         List<String> l = new ArrayList<>(); if (tab == 0) { l.add("game"); l.addAll(List.of(Pics.SCENES)); } else if (tab == 1) for (Path p : Pics.photos()) l.add(p.toString()); else if (tab == 2) for (Recent.Item i : Recent.worlds) l.add("world:" + i.world.getLevelId()); else for (Recent.Item i : Recent.servers) l.add("server:" + i.server.ip); list = l;
-        for (String c : l) if (!c.equals("game") && asked.add(c)) CompletableFuture.runAsync(() -> { BufferedImage b = Pics.load(c); if (b != null) made.put(c, Pics.compose(b, Pics.isScene(c), 176, 100, 100, 50, 50, 0, 0)); });
+        for (String c : l) if (!c.equals("game") && asked.add(c)) CompletableFuture.runAsync(() -> { BufferedImage b = Pics.load(c); if (b != null) made.put(c, Pics.compose(b, Pics.isScene(c), 176, 100, 100, 50, 50, 0, 0)); }, Work.POOL);
     }
     public List<String> choices() { return list; }
     public void tab(int n) { tab = n; first = 0; note = ""; look(); rebuildWidgets(); }
