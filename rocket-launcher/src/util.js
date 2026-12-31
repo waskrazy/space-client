@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), crypto = r
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
 
-const VERSION = '1.10.0';
+const VERSION = '1.10.1';
 const UA = `space-client/${VERSION} (personal launcher)`;
 const plat = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
 
