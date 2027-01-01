@@ -19,6 +19,27 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public final class Pause {
     private Pause() { }
     public static Btn button(Screen s) { return new Btn(8, 8, 108, 20, "SPACE MODS", Btn.glowing("item/firework_rocket"), () -> Page.open(new ModsPage(s))); }
+    private static final int WIDE = 178;
+    /** The game's own buttons, all of them, in a panel at the side. Buttons other mods added come along. */
+    public static void fill(Screen s, List<? extends net.minecraft.client.gui.components.events.GuiEventListener> old, Consumer<net.minecraft.client.gui.components.AbstractWidget> add) {
+        List<net.minecraft.client.gui.components.AbstractButton> all = new ArrayList<>(); for (var o : old) if (o instanceof net.minecraft.client.gui.components.AbstractButton b && !(o instanceof Btn) && !b.getMessage().getString().isBlank()) all.add(b);
+        String go = word("menu.returnToGame"), out = word("menu.disconnect"), save = word("menu.returnToMenu"), opt = word("menu.options").replace("...", ""); int x = 14, w = WIDE - 16, y = 50, half = (w - 4) / 2;
+        var first = all.stream().filter(b -> b.getMessage().getString().equals(go)).findFirst(); var last = all.stream().filter(b -> b.getMessage().getString().equals(out) || b.getMessage().getString().equals(save)).findFirst(); first.ifPresent(all::remove); last.ifPresent(all::remove);
+        add.accept(new Btn(x, y, w, 26, go, (g, b, hot) -> { Draw.round(g, b.getX(), b.getY(), b.getWidth(), 26, hot ? 0xFF937AFF : Draw.ACCENT); Draw.mid(g, b.label(), b.getX() + b.getWidth() / 2, b.getY() + 9, Draw.WHITE); }, () -> { if (first.isPresent()) push(first.get()); else s.onClose(); })); y += 34;
+        add.accept(new Btn(x, y, half, 20, "SPACE MODS", Btn::plain, () -> Page.open(new ModsPage(s)))); add.accept(new Btn(x + half + 4, y, half, 20, Page.say("looks"), Btn::plain, () -> Page.open(new LooksPage(s)))); y += 24; if (Minecraft.getInstance().getSingleplayerServer() != null) { add.accept(new Btn(x, y, w, 20, Page.say("friends"), Btn::plain, () -> Page.open(new OnlinePage(s)))); y += 24; } y += 4;
+        int rows = (all.size() + 1) / 2, step = Math.clamp((s.height - y - 38) / Math.max(1, rows), 13, 22), i = 0;
+        for (var b : all) { String t = b.getMessage().getString().replace("...", "").replace("\u2026", ""); boolean whole = i == all.size() - 1 && i % 2 == 0; Btn n = new Btn(x + i % 2 * (half + 4), y + i / 2 * step, whole ? w : half, step - 3, t, Btn::plain, () -> push(b)); n.active = b.active; if (Draw.width(t) > n.getWidth() - 6) n.setTooltip(net.minecraft.client.gui.components.Tooltip.create(b.getMessage())); add.accept(n); i++; }
+        last.ifPresent(b -> { Btn n = new Btn(x, s.height - 32, w, 20, b.getMessage().getString(), (g, k, hot) -> { Draw.round(g, k.getX(), k.getY(), k.getWidth(), 20, hot ? 0xFFE5484D : 0xFF7A2A38); Draw.mid(g, Draw.fit(k.label(), w - 6), k.getX() + w / 2, k.getY() + 6, Draw.WHITE); }, () -> push(b)); n.active = b.active; add.accept(n); });
+    }
+    private static String word(String k) { return Component.translatable(k).getString(); }
+    private static void push(net.minecraft.client.gui.components.AbstractButton b) { b.onPress(new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)); }
+    /** The panel, with where you are playing at the top. */
+    public static void panel(GuiGraphicsExtractor g, Screen s) {
+        Minecraft mc = Minecraft.getInstance(); Draw.round(g, 6, 6, WIDE, s.height - 12, Draw.PANEL); var d = mc.getCurrentServer(); String name, line;
+        if (d != null && mc.getSingleplayerServer() == null) { Recent.Item i = Recent.now(d); String p = i.logo(); Draw.pic(g, p == null ? "misc/unknown_server" : p, 14, 14, 26, 26); name = d.name; var c = mc.getConnection(); var me = c == null || mc.player == null ? null : c.getPlayerInfo(mc.player.getUUID()); line = (c == null ? "" : c.getOnlinePlayers().size() + " " + Page.say("online")) + (me == null ? "" : "  " + me.getLatency() + " ms"); }
+        else { Draw.pic(g, "block/grass_block_side", 14, 14, 26, 26); var m = mc.getSingleplayerServer(); name = m == null ? word("menu.game") : m.getWorldData().getLevelName(); line = word("menu.singleplayer"); }
+        Draw.text(g, Draw.fit(name, WIDE - 48), 46, 17, Draw.WHITE); Draw.text(g, Draw.fit(line, WIDE - 48), 46, 29, Draw.SOFT);
+    }
     public static boolean canReconnect() { return Live.server != null && Live.address != null && Mods.on("reconnect"); }
     public static Btn reconnect(Screen s) {
         return new Btn(s.width / 2 - 75, s.height - 28, 150, 20, Page.say("reconnect"), Btn.icon("item/recovery_compass_00"), () -> ConnectScreen.startConnecting(s, Minecraft.getInstance(), Live.address, Live.server, false, null));

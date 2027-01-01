@@ -31,7 +31,7 @@ public final class Title {
             new Btn(x, y, w, h, Component.translatable("menu.singleplayer").getString(), Btn.icon(pics[0]), () -> Page.open(new SelectWorldScreen(s))),
             new Btn(x, y + (h + gap), w, h, Component.translatable("menu.multiplayer").getString(), Btn.icon(pics[1]), () -> Page.open(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(s) : new SafetyScreen(s))),
             new Btn(x, y + 2 * (h + gap), w, h, Page.say("servers"), Btn.icon(pics[2]), () -> Page.open(new ServersPage(s))),
-            new Btn(x, y + 3 * (h + gap), w, h, Page.say("cosmetics"), Btn.icon(pics[3]), () -> Page.open(new SkinCustomizationScreen(s, mc.options))),
+            new Btn(x, y + 3 * (h + gap), w, h, Page.say("cosmetics"), Btn.icon(pics[3]), () -> Page.open(new LooksPage(s))),
             new Btn(x, y + 4 * (h + gap), w, h, "SPACE MODS", Btn.glowing("item/firework_rocket"), () -> Page.open(new ModsPage(s)))};
         if (noMultiplayer != null) for (int i = 1; i < 3; i++) { big[i].active = false; big[i].setTooltip(Tooltip.create(noMultiplayer)); }
         for (Btn b : big) add.accept(b);

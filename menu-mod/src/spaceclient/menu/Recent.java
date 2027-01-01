@@ -47,5 +47,12 @@ public final class Recent {
     static List<Item> quick(int n) {
         List<Item> l = new ArrayList<>(); if (!servers.isEmpty()) l.add(servers.get(0)); for (Item w : worlds) if (l.size() < n) l.add(w); for (int i = 1; i < servers.size() && l.size() < n; i++) l.add(servers.get(i)); return l;
     }
+    private static ServerData nowData; private static Item now; private static byte[] nowIcon;
+    /** The server you are on or join now. Its logo can arrive later than the rest. */
+    static Item now(ServerData d) {
+        if (d != nowData) { nowData = d; nowIcon = null; now = of(d); if (now == null) now = new Item(d, 0); }
+        byte[] b = d.getIconBytes(); if (b != null && b != nowIcon) { nowIcon = b; if (now.pic == null && now.made == null) now.made = Pics.read(b); }
+        return now;
+    }
     static Item of(ServerData d) { if (d != null) for (Item i : servers) if (i.server.ip.equalsIgnoreCase(d.ip)) return i; return null; }
 }

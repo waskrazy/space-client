@@ -43,6 +43,20 @@ public final class Mods {
     private static final String[] STEPS = {"0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"}, FOVS = {"30", "40", "50", "60", "70", "80", "90", "100", "110"};
     private static final String[] FACING = {"South", "South-west", "West", "North-west", "North", "North-east", "East", "South-east"};
 
+    private static Mod.Box potions(Mod m) {
+        List<String> l = new ArrayList<>(), pics = new ArrayList<>();
+        List<MobEffectInstance> all = new ArrayList<>(mc().player.getActiveEffects()); all.sort(Comparator.comparing((MobEffectInstance e) -> e.getEffect().value().getDisplayName().getString()));
+        for (MobEffectInstance e : all) {
+            l.add(e.getEffect().value().getDisplayName().getString() + (e.getAmplifier() > 0 ? " " + roman(e.getAmplifier() + 1) : "") + " " + (e.isInfiniteDuration() ? "\u221e" : clock(e.getDuration() * 50L)));
+            var i = net.minecraft.client.gui.Hud.getMobEffectSprite(e.getEffect()); pics.add(i.getNamespace() + ":textures/" + i.getPath() + ".png");
+        }
+        return Draw.lines(m, l, m.opt("Picture") == 0 ? pics : null);
+    }
+    static Mod.Box address(Mod m, net.minecraft.client.multiplayer.ServerData d) {
+        if (d == null) return null; String p = m.opt("Logo") == 0 ? Recent.now(d).logo() : null;
+        return Draw.lines(m, List.of(d.ip), m.opt("Logo") == 0 ? List.of(p == null ? "misc/unknown_server" : p) : null);
+    }
+
     static {
         lines("armorstatus", "Armor Status", "item/diamond_chestplate", "Shows your armor and held item with how much they have left.", "12", List::of).hud = Mods::armor;
         mod("armorbar", "Armor Bar", "item/iron_chestplate", "The armor icons above your hearts. Turn it off to hide them.", "123");
@@ -86,15 +100,12 @@ public final class Mods {
         mod("despawn", "Item Despawn", "item/hopper", "Counts down over dropped items near you. It starts when you first see the item, so older items can go sooner.", "1");
         line("ping", "Ping", "item/repeater", "Shows how long the server takes to answer.", "123", () -> { var c = mc().getConnection(); var i = c == null ? null : c.getPlayerInfo(mc().player.getUUID()); return i == null || mc().getSingleplayerServer() != null ? null : i.getLatency() + " ms"; });
         line("playtime", "Playtime", "item/cake", "Shows how long the game has been open.", "", () -> "Played " + clock(System.currentTimeMillis() - Live.START));
-        lines("potions", "Potion Effects", "item/dragon_breath", "Lists your potion effects and the time left.", "12", () -> {
-            List<String> l = new ArrayList<>(); for (MobEffectInstance e : mc().player.getActiveEffects()) l.add(e.getEffect().value().getDisplayName().getString() + (e.getAmplifier() > 0 ? " " + roman(e.getAmplifier() + 1) : "") + " " + (e.isInfiniteDuration() ? "\u221e" : clock(e.getDuration() * 50L)));
-            Collections.sort(l); return l;
-        });
+        lines("potions", "Potion Effects", "item/dragon_breath", "Lists your potion effects and the time left.", "12", List::of).with(Opt.pick("potions", "Picture", 0, "Show", "Hide")).hud = Mods::potions;
         line("reach", "Reach Display", "item/stick", "Shows how far away your last hit was.", "2", () -> System.currentTimeMillis() - Live.lastHit < 5000 ? two(Live.reach) + " blocks" : null);
         mod("reconnect", "Reconnect", "item/recovery_compass_00", "Adds a button to join the same server again after you lose connection.", "123");
         line("saturation", "Saturation", "item/cooked_beef", "Shows the hidden food value that keeps you full.", "1", () -> String.format(Locale.ROOT, "Saturation %.1f", mc().player.getFoodData().getSaturationLevel()));
         mod("scoreboard", "Scoreboard", "item/paper", "The list servers show on the right. Turn it off to hide it.", "123");
-        line("server", "Server Address", "item/name_tag", "Shows the server you're on.", "1", () -> mc().getCurrentServer() == null || mc().getSingleplayerServer() != null ? null : mc().getCurrentServer().ip);
+        line("server", "Server Address", "item/name_tag", "Shows the server you're on.", "1", () -> null).with(Opt.pick("server", "Logo", 0, "Show", "Hide")).hud = x -> mc().getSingleplayerServer() != null ? null : address(x, mc().getCurrentServer());
         mod("shulker", "Shulker Tooltips", "item/shulker_shell", "Point at a shulker box to see everything inside, not just the first few items.", "123");
         mod("snaplook", "Snaplook", "item/golden_helmet", "Hold a key to look at yourself. Let go to switch back.", "").with(Live.LOOK_KEY, Opt.pick("snaplook", "View", 0, "From the front", "From behind"));
         line("speed", "Speed Meter", "item/sugar", "Shows how fast you move.", "", () -> two(Live.speed) + " blocks/s");
@@ -109,6 +120,14 @@ public final class Mods {
         ALL.sort(Comparator.comparing(m -> m.name));
     }
     private static void newer() {
+        mod("looks", "Looks", "item/leather_chestplate", "Shows the hat, wings and other looks you wear. Only you see them.", "123").with(Opt.go("Choose looks", "Open", () -> Page.open(new LooksPage(mc().gui.screen()))));
+        mod("startup", "Startup Screen", "item/firework_rocket", "The Space Client logo and loading bar while Minecraft starts. Turning it off counts from the next start.", "123");
+        mod("pausemenu", "Pause Menu", "item/oak_door", "The Space Client menu when you press Escape. Turn it off to get Minecraft's own back.", "123");
+        mod("lowfire", "Low Fire", "item/fire_charge", "Makes the flames lower when you burn, so you can see.", "").with(Opt.pick("lowfire", "Height", 1, "Lower", "Low", "Lowest"));
+        line("day", "Day Counter", "item/clock_16", "Shows how many days old this world is.", "", () -> "Day " + (mc().level.getGameTime() / 24000 + 1));
+        line("blocks", "Block Counter", "block/bricks", "Counts all the blocks you carry.", "", () -> { int n = 0; var v = mc().player.getInventory(); for (int i = 0; i < v.getContainerSize(); i++) if (v.getItem(i).getItem() instanceof BlockItem) n += v.getItem(i).getCount(); return n + " blocks"; });
+        line("active", "Active Mods", "item/repeater", "Shows how many Space Mods are on.", "", () -> ALL.stream().filter(Mod::on).count() + " mods on");
+        line("lowitem", "Durability Warning", "item/golden_pickaxe", "Warns you when the thing in your hand is almost broken.", "123", () -> { ItemStack s = mc().player.getMainHandItem(); int left = s.getMaxDamage() - s.getDamageValue(); return s.isDamageableItem() && left * 10 <= s.getMaxDamage() ? s.getHoverName().getString() + ": " + left + " left" : null; });
         add(new Mod("boost", "FPS Boost", "block/redstone_torch", "Quicker video settings, and nothing far away that you would hardly see. Players always show. Turn it off to get your old settings back.", "", Boost::on, Boost::set)).with(Opt.live("Level", Boost.LEVELS, () -> Boost.choice() - 1, n -> Boost.pick(n + 1)));
         mod("joining", "Server Loading Screen", "item/filled_map", "Shows the server's logo, name and address while you join.", "123").with(Opt.pick("joining", "Address", 0, "Show", "Hide"));
         mod("weather", "Weather Changer", "item/water_bucket", "Choose the weather you see. Only you see it.", "").with(Opt.pick("weather", "Weather", 0, "Clear", "Rain", "Thunder"));

@@ -31,6 +31,13 @@ public final class Draw {
     static String fit(String s, int w) { return width(s) <= w ? s : Minecraft.getInstance().font.plainSubstrByWidth(s, w - width("...")) + "..."; }
     private static final int[][] HEART = {{1, 0, 3}, {5, 0, 3}, {0, 1, 9}, {0, 2, 9}, {1, 3, 7}, {2, 4, 5}, {3, 5, 3}, {4, 6, 1}};
     static void heart(GuiGraphicsExtractor g, int x, int y, int c) { for (int[] r : HEART) g.fill(x + r[0], y + r[1], x + r[0] + r[2], y + r[1] + 1, c); }
+    /** The same with a picture in front of each line. */
+    static Mod.Box lines(Mod m, List<String> l, List<String> pics) {
+        if (l.isEmpty() || pics == null) return lines(m, l);
+        int w = 0; for (String s : l) w = Math.max(w, width(s));
+        boolean bg = m.opt("Background") == 0; int c = m.color(), full = w + 21, h = l.size() * 14 + 2;
+        return new Mod.Box(full, h, g -> { if (bg) g.fill(0, 0, full, h, 0x70000000); for (int i = 0; i < l.size(); i++) { int y = 2 + i * 14; pic(g, pics.get(i), 3, y, 12, 12); text(g, l.get(i), 18, y + 2, c); } });
+    }
     /** Lines of text for the game screen, in the mod's own color. */
     static Mod.Box lines(Mod m, List<String> l) {
         if (l.isEmpty()) return null;

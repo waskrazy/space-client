@@ -47,13 +47,15 @@ public class Me extends AbstractWidget {
         Body(ModelPart root) { super(root, RenderTypes::entityTranslucent); for (String k : new String[]{"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"}) parts.put(k, root.getChild(k)); }
         @Override public void setupAnim(Unit u) { super.setupAnim(u); pose(this); }
     }
-    private final Body wide, slim; private final Runnable press; private float turnX = -5, turnY = 25, lookX, lookY; private boolean dragged; private final float room;
+    private Body body; private final Body wide, slim; private final Runnable press; private float turnX = -5, turnY = 25, lookX, lookY; private boolean dragged; private final float room;
+    /** Stands still and faces you, for trying things on. */
+    boolean calm;
     /** The box is wider than the figure, so raised arms fit. */
     public Me(int cx, int bottom, int tall, Runnable press) {
         super(cx - tall / 2, bottom - tall * 4 / 3, tall, tall * 4 / 3, Component.literal(Page.say("character"))); this.press = press; room = tall; var m = Minecraft.getInstance().getEntityModels(); wide = new Body(m.bakeLayer(ModelLayers.PLAYER)); slim = new Body(m.bakeLayer(ModelLayers.PLAYER_SLIM));
     }
     private void pose(Body b) {
-        float t = (System.currentTimeMillis() - START) / 50f, s; ModelPart root = b.root(), ra = b.parts.get("right_arm"), la = b.parts.get("left_arm"), rl = b.parts.get("right_leg"), ll = b.parts.get("left_leg"), head = b.parts.get("head"); int mv = move(); root.y = root.yRot = root.zRot = 0;
+        float t = (System.currentTimeMillis() - START) / 50f, s; ModelPart root = b.root(), ra = b.parts.get("right_arm"), la = b.parts.get("left_arm"), rl = b.parts.get("right_leg"), ll = b.parts.get("left_leg"), head = b.parts.get("head"); int mv = calm ? 1 : move(); root.y = root.yRot = root.zRot = 0;
         head.yRot = lookX; head.xRot = lookY; if (mv > 0) { s = (float) Math.sin(t * .09f); ra.zRot += .06f + s * .04f; la.zRot -= .06f + s * .04f; }
         switch (mv) {
             case 2, 3 -> { float v = mv == 2 ? .35f : .62f, k = mv == 2 ? .7f : 1.15f; s = (float) Math.sin(t * v) * k; ra.xRot = s; la.xRot = -s; rl.xRot = -s; ll.xRot = s; root.y -= Math.abs((float) Math.cos(t * v)) * (mv == 2 ? .6f : 1.6f); }
@@ -62,12 +64,18 @@ public class Me extends AbstractWidget {
             case 6 -> root.yRot += t * .09f;
             default -> { }
         }
-        int e = emote(); if (e == 0) return; Emote m = LIST.get(e - 1); float at = m.loop ? t % m.len : t % (m.len + 50); if (at > m.len) return;
+        int e = calm ? 0 : emote(); if (e == 0) return; Emote m = LIST.get(e - 1); float at = m.loop ? t % m.len : t % (m.len + 50); if (at > m.len) return;
         for (Track k : m.tracks) { ModelPart p = b.parts.get(k.part); if (p == null) continue; float r = (float) Math.toRadians(k.get(at)); if (k.axis == 0) p.xRot = r; else if (k.axis == 1) p.yRot = r; else p.zRot = r; }
     }
     @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g/*P*/) {
         int x = /*X*/, y = /*Y*/; float to = Math.clamp((x - getX() - width / 2f) / 160f, -.7f, .7f) - (float) Math.toRadians(turnY) * .35f, up = Math.clamp((y - getY() - height / 3f) / 220f, -.4f, .4f); lookX += (to - lookX) * .12f; lookY += (up - lookY) * .12f;
-        PlayerSkin s = Home.skin().get(); g.skin(s.model() == PlayerModelType.SLIM ? slim : wide, s.body().texturePath(), .97f * room / 2.125f, turnX, turnY, -1.0625f, getX(), getY(), getRight(), getBottom());
+        PlayerSkin s = Home.skin().get(); body = s.model() == PlayerModelType.SLIM ? slim : wide; boolean front = Math.cos(Math.toRadians(turnY)) > 0; List<Looks.Look> on = Looks.worn(true);
+        for (Looks.Look l : on) if (l.kind().equals("back") == front) look(g, l); g.skin(body, s.body().texturePath(), .97f * room / 2.125f, turnX, turnY, -1.0625f, getX(), getY(), getRight(), getBottom()); for (Looks.Look l : on) if (l.kind().equals("back") != front) look(g, l);
+    }
+    /** A look stands and moves with the figure. Things on the back are drawn first when it faces you. */
+    private void look(GuiGraphicsExtractor g, Looks.Look l) {
+        Looks.Worn w = Looks.model(l, true); w.stand = () -> { Body b = body; b.setupAnim(Unit.INSTANCE); ModelPart r = b.root(), a = w.root(), h = b.parts.get(l.head() ? "head" : "body"); a.y = r.y; a.yRot = r.yRot; a.zRot = r.zRot; w.anchor.xRot = h.xRot; w.anchor.yRot = h.yRot; w.anchor.zRot = h.zRot; };
+        g.skin(w, Looks.texture(l), .97f * room / 2.125f, turnX, turnY, -1.0625f, getX(), getY(), getRight(), getBottom());
     }
     @Override protected void onDrag(MouseButtonEvent e, double dx, double dy) { dragged = true; turnX = Math.clamp(turnX - (float) dy * 2.5f, -50, 50); turnY += (float) dx * 2.5f; }
     @Override public void onClick(MouseButtonEvent e, boolean twice) { dragged = false; }
