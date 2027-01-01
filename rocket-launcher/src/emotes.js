@@ -1,6 +1,6 @@
 'use strict';
 // Orbs and emotes. Orbs are earned in the app and can't be bought. Emotes are files for the free Emotecraft mod.
-const fs = require('fs'), path = require('path'), U = require('./util'), I = require('./instances'); const { UserError } = U;
+const fs = require('fs'), path = require('path'), U = require('./util'), I = require('./instances'), Lk = require('./looks'); const { UserError } = U;
 const FILE = path.join(U.dirs.home, 'orbs.json'), START = 500, DAILY = 50;
 const both = (r, l) => ({ rightArm: r, leftArm: l || { ...r, ...('roll' in r ? { roll: -r.roll } : {}), ...('yaw' in r ? { yaw: -r.yaw } : {}) } }), O = { pitch: 0, yaw: 0, roll: 0 }, rest = both(O);
 // [tick, pose]; 20 ticks are one second. Angles in degrees: arm pitch -90 points forward, roll lifts it sideways.
@@ -16,7 +16,7 @@ const ALL = [
   { id: 'robot', name: 'Robot', price: 300, len: 40, loop: true, moves: [[0, { rightArm: { pitch: -90 }, leftArm: { pitch: 0 }, head: { yaw: 0 } }], [6, { rightArm: { pitch: -90 }, leftArm: { pitch: 0 }, head: { yaw: 35 } }], [10, { rightArm: { pitch: 0 }, leftArm: { pitch: -90 }, head: { yaw: 35 } }], [20, { rightArm: { pitch: 0 }, leftArm: { pitch: -90 }, head: { yaw: -35 } }], [30, { rightArm: { pitch: -90 }, leftArm: { pitch: -90 }, head: { yaw: -35 } }], [40, { rightArm: { pitch: -90 }, leftArm: { pitch: 0 }, head: { yaw: 0 } }]] },
   { id: 'disco', name: 'Disco', price: 400, len: 24, loop: true, moves: [[0, { rightArm: { roll: 150, pitch: 0 }, leftArm: { roll: -20, pitch: -20 }, rightLeg: { roll: 0 }, leftLeg: { roll: -14 }, head: { roll: 8 } }], [12, { rightArm: { roll: 20, pitch: -20 }, leftArm: { roll: -150, pitch: 0 }, rightLeg: { roll: 14 }, leftLeg: { roll: 0 }, head: { roll: -8 } }], [24, { rightArm: { roll: 150, pitch: 0 }, leftArm: { roll: -20, pitch: -20 }, rightLeg: { roll: 0 }, leftLeg: { roll: -14 }, head: { roll: 8 } }]] },
 ];
-const byId = id => { const e = ALL.find(x => x.id === id); if (!e) throw new UserError('Unknown emote.'); return e; };
+const byId = id => { const e = ALL.find(x => x.id === id) || Lk.ALL.find(x => x.id === id); if (!e) throw new UserError('Unknown emote or look.'); return e; };
 /** The player's orbs. The first time the app starts they get 500. */
 function purse() {
   const w = U.readJson(FILE, null); if (w && Number.isInteger(w.orbs) && Array.isArray(w.owned)) return w;
@@ -29,11 +29,14 @@ function buy(id) {
   const e = byId(id), w = purse(); if (w.owned.includes(id)) throw new UserError(`You already have ${e.name}.`); if (w.orbs < e.price) throw new UserError(`${e.name} costs ${e.price} orbs and you have ${w.orbs}. You get ${DAILY} for your first Play each day.`);
   w.orbs -= e.price; w.owned.push(id); U.writeJson(FILE, w); return state();
 }
-const state = () => { const w = purse(); return { orbs: w.orbs, daily: DAILY, today: w.day === today(), list: ALL.map(e => ({ ...e, owned: w.owned.includes(e.id) })) }; };
+/** Put a look on, or take that kind off with an empty id. The game reads the same file. */
+function wear(kind, id) { const w = purse(); if (!Lk.KINDS[kind]) throw new UserError('Unknown look.'); if (id) { const l = Lk.ALL.find(x => x.id === id && x.kind === kind); if (!l) throw new UserError('Unknown look.'); if (!w.owned.includes(id)) throw new UserError(`Get ${l.name} first.`); } w.wear = { ...w.wear, [kind]: id || '' }; U.writeJson(FILE, w); return state(); }
+const pic = l => 'data:image/png;base64,' + Lk.picture(l).toString('base64');
+const state = () => { const w = purse(); return { orbs: w.orbs, wear: w.wear || {}, looks: Lk.ALL.map(l => ({ id: l.id, name: l.name, kind: l.kind, price: l.price, move: l.move || '', groups: l.groups, pic: pic(l), owned: w.owned.includes(l.id) })), daily: DAILY, today: w.day === today(), list: ALL.map(e => ({ ...e, owned: w.owned.includes(e.id) })) }; };
 const file = e => ({ name: e.name, author: 'Space Client', description: 'From Space Client', emote: { beginTick: 0, endTick: e.len, stopTick: e.len + 4, isLoop: !!e.loop, returnTick: 1, degrees: true, moves: e.moves.flatMap(([tick, pose]) => Object.entries(pose).map(([part, v]) => ({ tick, easing: 'EASEINOUTSINE', turn: 0, [part]: v }))) } });
 /** Put every emote the player owns into an instance, where Emotecraft finds them. */
 function put(id) {
   I.get(id); const own = ALL.filter(e => purse().owned.includes(e.id)); if (!own.length) throw new UserError('Get an emote first.'); const d = path.join(I.gameDir(id), 'emotes'); fs.mkdirSync(d, { recursive: true });
   for (const e of own) U.writeJson(path.join(d, `space-client-${e.id}.json`), file(e)); return { added: own.length };
 }
-module.exports = { purse, played, buy, state, put, file, ALL, START, DAILY };
+module.exports = { FILE, purse, played, buy, wear, state, put, file, ALL, START, DAILY };

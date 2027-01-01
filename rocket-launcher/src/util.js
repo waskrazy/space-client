@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), crypto = r
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
 
-const VERSION = '1.10.2';
+const VERSION = '1.12.0';
 const UA = `space-client/${VERSION} (personal launcher)`;
 const plat = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
 
@@ -93,14 +93,14 @@ async function download(url, dest, { sha1, sha512, size, timeout = 15 * 60e3 } =
   throw err.user ? err : new UserError(`Couldn't download ${path.basename(dest)}: ${err.message}`);
 }
 async function pool(items, n, fn) {
-  let i = 0; let failed;
+  let i = 0; let failed; n = Math.min(n, settings.get().downloads || n); // the player can ask for fewer at once
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length && !failed) { const k = i++; try { await fn(items[k], k); } catch (e) { failed = failed || e; } }
   }));
   if (failed) throw failed;
 }
 const settingsFile = path.join(HOME, 'settings.json');
-const DEFAULTS = { playMode: 'official', instant: true, memory: 4096, javaPath: '', clientId: '', curseKey: '', edition: '', seenRelease: '', width: 1280, height: 720, background: '', lang: '', nameIcon: true, world: 'moon', motion: '', boost: '', current: '' };
+const DEFAULTS = { playMode: 'official', instant: true, memory: 4096, javaPath: '', clientId: '', curseKey: '', edition: '', seenRelease: '', width: 1280, height: 720, background: '', lang: '', nameIcon: true, world: 'moon', motion: '', boost: '', current: '', sized: false, fullscreen: '', downloads: 0 };
 const settings = { get: () => ({ ...DEFAULTS, ...readJson(settingsFile, {}) }), set(p) { const o = this.get(); for (const k of Object.keys(DEFAULTS)) if (k in p) o[k] = p[k]; writeJson(settingsFile, o); return o; } };
 
-module.exports = { VERSION, UA, plat, dirs, UserError, readJson, writeJson, safeJoin, safeName, slug, hash, hashFile, sleep, request, getJson, cachedJson, download, pool, settings };
+module.exports = { VERSION, UA, plat, dirs, UserError, readJson, writeJson, safeJoin, safeName, slug, hash, hashFile, sleep, request, getJson, cachedJson, download, pool, settings, DEFAULTS };

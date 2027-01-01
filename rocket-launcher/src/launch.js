@@ -31,9 +31,10 @@ async function official(inst, say) {
     j.profiles = j.profiles || {}; const k = `rocket-${inst.id}`;
     const old = j.profiles[k] || { created: now }, pic = String(inst.icon || '').startsWith('data:') ? inst.icon : 'Crafting_Table';
     j.profiles[k] = { ...old, icon: pic, name, type: 'custom', lastUsed: now, lastVersionId: id, gameDir: I.gameDir(inst.id), javaArgs: `-Xmx${inst.memory || s.memory}M ${inst.javaArgs || ''}`.trim() };
+    if (s.sized) j.profiles[k].resolution = { width: s.width, height: s.height }; else if (inst.sized) delete j.profiles[k].resolution;
     writeJson(f, j);
   }
-  openOfficial(); return { mode: 'official', name };
+  if (!!inst.sized !== !!s.sized) I.update(inst.id, { sized: !!s.sized }); openOfficial(); return { mode: 'official', name };
 }
 const splitArgs = s => (String(s || '').match(/"[^"]*"|\S+/g) || []).map(x => x.replace(/^"|"$/g, ''));
 async function direct(inst, say) {

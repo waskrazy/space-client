@@ -127,6 +127,7 @@ const KITS = {
   shaders: { name: 'Shader support', text: 'Iris, so shader packs work', mods: ['sodium', 'iris'] },
   hud: { name: 'HUD & zoom', text: 'Food info, zoom, tidy F3 screen', mods: ['appleskin', 'zoomify', 'betterf3'] },
   voice: { name: 'Voice chat', text: 'Talk on servers that support it', mods: ['simple-voice-chat'] },
+  online: { name: 'Online worlds', text: 'Open your own world to friends with e4mc, free', mods: ['e4mc'] },
 };
 async function kit(instId, k, say) {
   if (!KITS[k]) throw new UserError('Unknown bundle.'); const got = [], missing = [];
