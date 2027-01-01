@@ -29,7 +29,9 @@ import spaceclient.icon.mixin.AvatarData;
 public final class Icon {
     public static final int BIT = 0x80;
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("space-client-icon.properties");
-    private static final Component GLYPH = Component.literal("\uE000").withStyle(Style.EMPTY.withColor(0xFFFFFF).withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("space-client-icon", "icon"))));
+    /** Big above heads, smaller in the player list, where a row is only 9 high. */
+    private static final Component BIG = glyph("\uE000"), SMALL = glyph("\uE001");
+    private static Component glyph(String c) { return Component.literal(c).withStyle(Style.EMPTY.withColor(0xFFFFFF).withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("space-client-icon", "icon")))); }
     private static final Set<UUID> SEEN = ConcurrentHashMap.newKeySet();
     private static boolean saved = load();
     private static OptionInstance<Boolean> option;
@@ -70,7 +72,9 @@ public final class Icon {
         return p != null ? has(p) : SEEN.contains(id);
     }
 
-    public static Component before(Component name) { return !READY ? name : Component.empty().append(GLYPH).append(" ").append(name); }
+    public static Component before(Component name) { return with(BIG, name); }
+    public static Component inList(Component name) { return with(SMALL, name); }
+    private static Component with(Component glyph, Component name) { return !READY ? name : Component.empty().append(glyph).append(" ").append(name); }
 
     private static boolean load() {
         Properties p = new Properties();
