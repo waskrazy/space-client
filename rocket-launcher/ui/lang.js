@@ -171,7 +171,6 @@ Back to normal | العودة إلى الوضع العادي | Volver al normal 
 The photo stays on this computer. | تبقى الصورة على هذا الكمبيوتر. | La foto se queda en este equipo. | La photo reste sur cet ordinateur. | Das Foto bleibt auf diesem Computer. | A foto fica neste computador.
 How Play works | كيف يعمل زر العب | Cómo funciona Jugar | Comment fonctionne Jouer | So funktioniert Spielen | Como funciona o Jogar
 Game | اللعبة | Juego | Jeu | Spiel | Jogo
-Default memory (MB) | الذاكرة الافتراضية (MB) | Memoria por defecto (MB) | Mémoire par défaut (Mo) | Standard-Arbeitsspeicher (MB) | Memória padrão (MB)
 Save settings | حفظ الإعدادات | Guardar ajustes | Enregistrer les paramètres | Einstellungen speichern | Salvar configurações
 Name and picture | الاسم والصورة | Nombre e imagen | Nom et image | Name und Bild | Nome e imagem
 Choose a picture | اختر صورة | Elegir una imagen | Choisir une image | Bild wählen | Escolher uma imagem
@@ -205,6 +204,47 @@ Instance settings | إعدادات النسخة | Ajustes de la instancia | Para
 Back | رجوع | Atrás | Retour | Zurück | Voltar
 Forward | للأمام | Adelante | Suivant | Vor | Avançar
 Drop to add | أفلت للإضافة | Suelta para añadir | Déposez pour ajouter | Zum Hinzufügen ablegen | Solte para adicionar
+Store | المتجر | Tienda | Boutique | Shop | Loja
+Account | الحساب | Cuenta | Compte | Konto | Conta
+All | الكل | Todo | Tout | Alle | Tudo
+Hats | قبعات | Gorros | Chapeaux | Hüte | Chapéus
+Face | الوجه | Cara | Visage | Gesicht | Rosto
+Auras | هالات | Auras | Auras | Auren | Auras
+Pets | رفاق | Mascotas | Compagnons | Begleiter | Mascotes
+Take off | خلع | Quitarse | Retirer | Ausziehen | Tirar
+Search the store | ابحث في المتجر | Buscar en la tienda | Rechercher dans la boutique | Shop durchsuchen | Buscar na loja
+Nothing here with that name. | لا يوجد شيء بهذا الاسم. | No hay nada con ese nombre. | Rien ici avec ce nom. | Hier gibt es nichts mit diesem Namen. | Não há nada com esse nome.
+Use your emotes in the game | استخدم حركاتك في اللعبة | Usa tus gestos en el juego | Utilisez vos emotes en jeu | Nutze deine Emotes im Spiel | Use seus emotes no jogo
+Playing now | يلعب الآن | Jugando ahora | Joue maintenant | Spielt gerade | Jogando agora
+Add account | إضافة حساب | Añadir cuenta | Ajouter un compte | Konto hinzufügen | Adicionar conta
+Add or switch account | إضافة حساب أو تبديله | Añadir o cambiar de cuenta | Ajouter ou changer de compte | Konto hinzufügen oder wechseln | Adicionar ou trocar de conta
+Switch account | تبديل الحساب | Cambiar de cuenta | Changer de compte | Konto wechseln | Trocar de conta
+Open the store | افتح المتجر | Abrir la tienda | Ouvrir la boutique | Shop öffnen | Abrir a loja
+Memory | الذاكرة | Memoria | Mémoire | Arbeitsspeicher | Memória
+Recommended for this computer: {0} | الموصى به لهذا الكمبيوتر: {0} | Recomendado para este equipo: {0} | Recommandé pour cet ordinateur : {0} | Empfohlen für diesen Computer: {0} | Recomendado para este computador: {0}
+Use recommended | استخدم الموصى به | Usar lo recomendado | Utiliser la valeur conseillée | Empfehlung nutzen | Usar o recomendado
+Window size | حجم النافذة | Tamaño de la ventana | Taille de la fenêtre | Fenstergröße | Tamanho da janela
+How big the game window opens | حجم نافذة اللعبة عند فتحها | El tamaño con que se abre el juego | La taille de la fenêtre du jeu | Wie groß das Spielfenster aufgeht | O tamanho com que o jogo abre
+Let Minecraft decide | دع ماينكرافت يقرر | Que decida Minecraft | Laisser Minecraft choisir | Minecraft entscheidet | Deixar o Minecraft decidir
+Fullscreen | ملء الشاشة | Pantalla completa | Plein écran | Vollbild | Tela cheia
+Starts with the next Play | يبدأ مع اللعب القادم | Empieza en el próximo Jugar | S'applique au prochain Jouer | Gilt ab dem nächsten Spielen | Vale a partir do próximo Jogar
+Don't change | بدون تغيير | No cambiar | Ne pas changer | Nicht ändern | Não mudar
+Downloads at once | التنزيلات في وقت واحد | Descargas a la vez | Téléchargements simultanés | Gleichzeitige Downloads | Downloads ao mesmo tempo
+Fewer can help on slow internet | العدد الأقل يساعد مع الإنترنت البطيء | Menos ayuda si internet va lento | Moins peut aider si la connexion est lente | Weniger hilft bei langsamem Internet | Menos ajuda com internet lenta
+Fix problems | إصلاح المشاكل | Arreglar problemas | Résoudre les problèmes | Probleme beheben | Resolver problemas
+Mod health | سلامة المودات | Estado de los mods | État des mods | Mod-Zustand | Saúde dos mods
+Finds damaged, missing and wrong-version mods. You can undo a repair. | يجد المودات التالفة والمفقودة وذات الإصدار الخاطئ. يمكنك التراجع عن الإصلاح. | Encuentra mods dañados, perdidos o de otra versión. Puedes deshacer la reparación. | Trouve les mods abîmés, manquants ou d'une autre version. La réparation peut être annulée. | Findet beschädigte, fehlende und unpassende Mods. Eine Reparatur lässt sich rückgängig machen. | Encontra mods danificados, ausentes ou de outra versão. Dá para desfazer o reparo.
+Check and repair | فحص وإصلاح | Revisar y reparar | Vérifier et réparer | Prüfen und reparieren | Verificar e reparar
+Undo last repair | التراجع عن آخر إصلاح | Deshacer la última reparación | Annuler la dernière réparation | Letzte Reparatur rückgängig machen | Desfazer o último reparo
+All mods look fine | كل المودات سليمة | Todos los mods están bien | Tous les mods vont bien | Alle Mods sind in Ordnung | Todos os mods estão bem
+Report | تقرير | Informe | Rapport | Bericht | Relatório
+Show report | عرض التقرير | Ver informe | Afficher le rapport | Bericht anzeigen | Ver relatório
+Unfinished downloads | تنزيلات غير مكتملة | Descargas incompletas | Téléchargements inachevés | Unfertige Downloads | Downloads incompletos
+Clear | مسح | Borrar | Effacer | Löschen | Limpar
+Reset settings | إعادة ضبط الإعدادات | Restablecer ajustes | Réinitialiser les paramètres | Einstellungen zurücksetzen | Redefinir configurações
+Reset | إعادة ضبط | Restablecer | Réinitialiser | Zurücksetzen | Redefinir
+Make an FPS instance | إنشاء نسخة FPS | Crear instancia de FPS | Créer une instance FPS | FPS-Instanz erstellen | Criar instância de FPS
+Make an FPS instance? | إنشاء نسخة FPS؟ | ¿Crear instancia de FPS? | Créer une instance FPS ? | FPS-Instanz erstellen? | Criar instância de FPS?
 `;
 let LANG = 'en', EXACT = new Map(), LIKE = [];
 function setLang(want) {

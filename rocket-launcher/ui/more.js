@@ -43,15 +43,6 @@ async function openShot(s, when) { const u = await shotUrl(s), d = dialog(`${s.n
 
 // ---- orbs and emotes
 const orb = v => h('span.orbs', h('i', { 'aria-hidden': 'true' }), `${v.toLocaleString('en')} orbs`), EMOTECRAFT = 'pZ2wrerK';
-async function emotes(box) {
-  const me = seq, e = await get('/emotes'); if (me !== seq) return; S.state.orbs = e.orbs; const own = e.list.filter(x => x.owned), all = S.state.instances;
-  const to = h('select', { 'aria-label': 'Instance', style: 'width:auto;max-width:300px', onchange: () => { S.id = to.value; } }, all.map(i => h('option', { value: i.id }, `${i.name} (${i.mc} ${LN[i.loader]})`))); if (cur()) to.value = S.id;
-  const b = h('div.stack', intro('Emotes', `Moves your character can do in Java. ${e.today ? `You got today's ${e.daily} orbs. Come back tomorrow for more.` : `Your first Play each day gives you ${e.daily} orbs.`}`, orb(e.orbs))); box.append(b);
-  if (own.length) b.append(h('div.note.row', h('span.sp', `You have ${own.length} emote${own.length > 1 ? 's' : ''}. Put ${own.length > 1 ? 'them' : 'it'} in`), all.length ? [to, h('button.main', { onclick: go(useEmotes) }, 'Use in this instance')] : h('button.main', { onclick: go(newProfile) }, 'New instance')));
-  const cards = e.list.map(x => { const c = h('canvas', { width: 220, height: 200, 'aria-hidden': 'true' }); return { x, c, el: h('div.emote', c, h('h3', x.name), x.owned ? h('button', { disabled: true }, 'Yours') : h('button.main', { disabled: e.orbs < x.price, onclick: go(async () => { await post('/emotes/buy', { emote: x.id }); toast(`${x.name} is yours.`); render(); }) }, `Get for ${x.price} orbs`)) }; });
-  b.append(h('div.emotes', cards.map(x => x.el)), h('p.sm.dim', "Orbs are only for this app: they have no money value and can't be bought. In the game, press B to pick an emote. Emotes use the free Emotecraft mod, and other players need it to see them."));
-  const still = !moving(), t0 = performance.now(), step = t => { if (me !== seq) return; const k = (t - t0) / 50; for (const { x, c } of cards) drawPose(c, x, still ? x.len * .4 : k % (x.len + (x.loop ? 0 : 20))); if (!still) requestAnimationFrame(step); }; requestAnimationFrame(step);
-}
 async function useEmotes() {
   if (!cur().have.includes(EMOTECRAFT) && !await install('mod', EMOTECRAFT, 'Emotecraft')) return;
   const i = cur(), r = await post('/emotes/put', { id: i.id }); toast(`${r.added} emote${r.added > 1 ? 's are' : ' is'} in ${i.name}. In the game, press B and set up your wheel.`, false, 14000);
