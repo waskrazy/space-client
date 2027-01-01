@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const work = process.env.ROCKET_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-build-')), top = path.dirname(__dirname), { makeZip, Zip } = require(path.join(top, 'rocket-launcher', 'src', 'zip.js'));
 const dot = path.join(process.env.APPDATA, '.minecraft'), jdk = process.env.JDK_BIN || path.join(process.env.LOCALAPPDATA, 'Packages', 'Microsoft.4297127D64EC6_8wekyb3d8bbwe', 'LocalCache', 'Local', 'runtime', 'java-runtime-epsilon', 'windows-x64', 'java-runtime-epsilon', 'bin');
-const VERSION = '1.1.1', id = 'space-client-menu', pkg = 'spaceclient/menu/mixin', walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const VERSION = '1.2.0', id = 'space-client-menu', pkg = 'spaceclient/menu/mixin', walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const GAMES = { 26.3: { mc: '>=26.3 <26.4-', P: ', int mx, int my, float pt', A: ', mx, my, pt', X: 'mx', Y: 'my', D: ', net.minecraft.client.DeltaTracker dt', PAN: ', pt', FOG: '', TEX: 'tm.register(i, new net.minecraft.client.renderer.texture.DynamicTexture(() -> id, n));' }, 26.4: { mc: '>=26.4 <26.5-', P: '', A: '', X: 'g.mouseX()', Y: 'g.mouseY()', D: '', PAN: '', FOG: ', boolean more', TEX: 'tm.registerProvider(i, new net.minecraft.client.renderer.texture.ExternalTextureProvider(net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> id, n))); n.close();' } };
 const G = 'net.minecraft.client.gui.GuiGraphicsExtractor', CI = 'org.spongepowered.asm.mixin.injection.callback.CallbackInfo', CR = CI + 'Returnable', M = 'spaceclient.menu.';
 const CS = 'net.minecraft.client.renderer.state.level.CameraRenderState', HAND = 'net.minecraft.client.renderer.state.level.PlayerRenderState a, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState b, float d, float e, net.minecraft.world.InteractionHand h, float i, net.minecraft.world.item.ItemStack j, float k, com.mojang.blaze3d.vertex.PoseStack s, net.minecraft.client.renderer.SubmitNodeCollector n, int l';
@@ -25,7 +25,25 @@ const mixins = {
   PauseMix: ['net.minecraft.client.gui.screens.PauseScreen', `public abstract class PauseMix extends net.minecraft.client.gui.screens.Screen {
   @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private boolean showPauseMenu;
   private PauseMix() { super(null); }
-  @Inject(method = "init", at = @At("TAIL"), require = 0) private void spaceclient$button(${CI} c) { if (showPauseMenu) addRenderableWidget(${M}Pause.button(this)); }
+  @Inject(method = "init", at = @At("TAIL"), require = 0) private void spaceclient$button(${CI} c) {
+    if (!showPauseMenu) return; if (!${M}Mods.on("pausemenu")) { addRenderableWidget(${M}Pause.button(this)); return; }
+    var old = new java.util.ArrayList<>(children()); clearWidgets(); ${M}Pause.fill(this, old, this::addRenderableWidget);
+  }
+  @Inject(method = "extractBackground", at = @At("TAIL"), require = 0) private void spaceclient$panel(${G} g/*P*/, ${CI} c) { if (showPauseMenu && ${M}Mods.on("pausemenu")) ${M}Pause.panel(g, this); }
+}`],
+  WearMix: ['net.minecraft.client.renderer.entity.player.AvatarRenderer', `public abstract class WearMix extends net.minecraft.client.renderer.entity.LivingEntityRenderer<net.minecraft.client.player.AbstractClientPlayer, net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel> {
+  private WearMix() { super(null, null, 0); }
+  @Inject(method = "<init>", at = @At("TAIL"), require = 0) private void spaceclient$looks(net.minecraft.client.renderer.entity.EntityRendererProvider.Context x, boolean slim, ${CI} c) { addLayer(new ${M}Looks.Layer(this)); }
+}`],
+  BootMix: ['net.minecraft.client.gui.screens.LoadingOverlay', `public class BootMix {
+  @org.spongepowered.asm.mixin.Shadow private float currentProgress;
+  @Inject(method = "lambda$static$0", at = @At("HEAD"), cancellable = true, require = 0) private static void black(${CR}<Integer> c) { if (${M}Boot.on()) c.setReturnValue(0xFF000000); }
+  @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit"), index = 1, require = 0) private net.minecraft.resources.Identifier logo(net.minecraft.resources.Identifier was) { return ${M}Boot.logo(was); }
+  @Inject(method = "extractProgressBar", at = @At("HEAD"), cancellable = true, require = 0) private void bar(${G} g, int a, int b, int d, int e, float alpha, ${CI} c) { if (${M}Boot.draw(g, currentProgress, alpha)) c.cancel(); }
+}`],
+  FireMix: ['net.minecraft.client.renderer.ScreenEffectRenderer', `public class FireMix {
+  @Inject(method = "submitFire", at = @At("HEAD"), require = 0) private static void spaceclient$low(com.mojang.blaze3d.vertex.PoseStack p, net.minecraft.client.renderer.SubmitNodeCollector n, net.minecraft.client.renderer.texture.TextureAtlasSprite t, ${CI} c) { p.pushPose(); if (${M}Mods.on("lowfire")) p.translate(0, -.15f - .1f * ${M}Mods.get("lowfire").opt("Height"), 0); }
+  @Inject(method = "submitFire", at = @At("RETURN"), require = 0) private static void spaceclient$after(com.mojang.blaze3d.vertex.PoseStack p, net.minecraft.client.renderer.SubmitNodeCollector n, net.minecraft.client.renderer.texture.TextureAtlasSprite t, ${CI} c) { p.popPose(); }
 }`],
   LostMix: ['net.minecraft.client.gui.screens.DisconnectedScreen', `public abstract class LostMix extends net.minecraft.client.gui.screens.Screen {
   private LostMix() { super(null); }
@@ -68,7 +86,7 @@ ${hide('extractBossOverlay', `!${M}Mods.on("bossbar")`)}${hide('extractScoreboar
   @Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true, require = 0) private void spaceclient$ping(${G} g, int w, int x, int y, net.minecraft.client.multiplayer.PlayerInfo i, ${CI} c) { if (${M}Mods.on("tablist")) { ${M}Pause.ping(g, x + w, y, i.getLatency()); c.cancel(); } }
 }`],
   ChatMix: ['net.minecraft.client.gui.components.ChatComponent', `public class ChatMix {
-  @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true, require = 0) private net.minecraft.network.chat.Component spaceclient$time(net.minecraft.network.chat.Component t) { t = ${M}More.nick(t); return ${M}Mods.on("chat") ? ${M}Pause.stamp(t) : t; }
+  @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true, require = 0) private net.minecraft.network.chat.Component spaceclient$time(net.minecraft.network.chat.Component t) { ${M}OnlinePage.hear(t); t = ${M}More.nick(t); return ${M}Mods.on("chat") ? ${M}Pause.stamp(t) : t; }
 }`],
   ToastMix: ['net.minecraft.client.gui.components.toasts.ToastManager', `public class ToastMix {
   @Inject(method = "addToast", at = @At("HEAD"), cancellable = true, require = 0) private void spaceclient$quiet(net.minecraft.client.gui.components.toasts.Toast t, ${CI} c) { if (t instanceof net.minecraft.client.gui.components.toasts.AdvancementToast && ${M}Mods.on("advancements") || ${M}More.toast(t)) c.cancel(); }
@@ -154,6 +172,11 @@ const crc = b => { let c = -1; for (const v of b) { c ^= v; for (let k = 0; k < 
 const head = Buffer.alloc(13); head.writeUInt32BE(LW); head.writeUInt32BE(LH, 4); head[8] = 8; head[9] = 6; const rows = []; for (let y = 0; y < LH; y++) rows.push(Buffer.from([0]), px.subarray(y * LW * 4, (y + 1) * LW * 4));
 const png = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
 
+/** For the startup screen: the rocket and the name in white, one pixel each. Boot.java makes it big. */
+const ROCKET = ['................', '.......rr.......', '......rrrr......', '......wwwg......', '.....wwwwgg.....', '.....wkkkkg.....', '.....wkbbkg.....', '.....wkbbkg.....', '.....wkkkkg.....', '....rwwwwggr....', '...rrwwwwggrr...', '...rrrrrrrrrr...', '...rr.yooy.rr...', '......yooy......', '.......yy.......', '................'], RC = { r: [224, 58, 47], w: [246, 249, 250], g: [198, 213, 220], k: [16, 40, 59], b: [92, 191, 232], y: [255, 181, 46], o: [255, 122, 46] };
+const BW = 15 + [...word].reduce((n, c) => n + wide(c) + 1, -1), BH = 14, bp = Buffer.alloc(BW * BH * 4), dot1 = (x, y, c) => bp.set([...c, 255], (y * BW + x) * 4); ROCKET.slice(1, 15).forEach((r, y) => [...r.slice(3, 13)].forEach((c, x) => RC[c] && dot1(x, y, RC[c]))); let bx = 15; for (const ch of word) { if (ch !== ' ') FONT[ch].split(' ').forEach((r, y) => [...r].forEach((b, x) => b === '1' && dot1(bx + x, 4 + y, [255, 255, 255]))); bx += wide(ch) + 1; }
+const bh = Buffer.from(head); bh.writeUInt32BE(BW); bh.writeUInt32BE(BH, 4); const br = []; for (let y = 0; y < BH; y++) br.push(Buffer.from([0]), bp.subarray(y * BW * 4, (y + 1) * BW * 4)); const boot = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', bh), chunk('IDAT', zlib.deflateSync(Buffer.concat(br))), chunk('IEND', Buffer.alloc(0))]);
+
 // ---- words, in the languages the app speaks. Mod names and descriptions are in English.
 const KEYS = ['enabled', 'disabled', 'search', 'all', 'on', 'favorites', 'favorite', 'settings', 'profile', 'move', 'done', 'nothing', 'place', 'auto', 'reset', 'press', 'none', 'drag', 'nohud', 'servers', 'cosmetics', 'join', 'noservers', 'reconnect', 'newpacks', 'mypacks', 'add', 'adding', 'added', 'failed', 'loading', 'offline', 'nopacks', 'singleplayer', 'online', 'background', 'menu', 'quickplay', 'nogames', 'play', 'recent', 'dropphoto', 'badphoto', 'space', 'photos', 'worlds', 'zoom', 'dim', 'blur', 'resetview', 'dragzoom', 'playonce', 'nophotos', 'noworlds', 'noservers2', 'character', 'side', 'left', 'middle', 'right', 'emote', 'animation'];
 const LANG = {
@@ -164,6 +187,100 @@ const LANG = {
   pt_br: ["Ativado","Desativado","Buscar","Todos","Ativos","Favoritos","Favorito","Configurações","Perfil","Mover","Pronto","Nenhum mod aqui","Posição","Automática","Movido. Clique para redefinir","Pressione uma tecla","Nenhuma","Arraste as coisas para onde quiser","Primeiro ative um mod que mostre algo","Servidores recomendados","Cosméticos","Entrar","Ainda não há servidores. Aperte Jogar no app Space Client com internet e a lista aparecerá aqui.","Reconectar","Pacotes novos","Meus pacotes","Adicionar","Adicionando...","Adicionado","Tentar de novo","Carregando...","Não foi possível acessar modrinth.com. Verifique sua internet e abra esta página de novo.","Nenhum pacote encontrado","Um jogador","online","Fundo","Trocar menu","Jogar de novo","Nenhum jogo ainda","Jogar","Recente","Solte uma foto nesta janela para usá-la. Suas capturas também estão aqui.","Não consigo abrir esse arquivo. Tente um PNG ou JPG.","Espaço","Fotos","Meus mundos","Zoom","Escurecer","Desfoque","Redefinir","Role para dar zoom, arraste para mover","Este ícone é minúsculo. Jogue lá uma vez e uma imagem nítida será salva","Nenhuma foto ainda. Solte uma nesta janela","Nenhum mundo ainda","Nenhum servidor ainda","Meu personagem","Onde fica","Esquerda","Meio","Direita","Emote","Animação"],
   ar_sa: ["مفعّل","معطّل","بحث","الكل","المفعّلة","المفضلة","مفضل","الإعدادات","الملف","نقل العناصر","تم","لا توجد مودات هنا","المكان","تلقائي","تم نقله. انقر لإعادته","اضغط مفتاحًا","لا شيء","اسحب العناصر إلى المكان الذي تريده","فعّل أولًا مودًا يعرض شيئًا","خوادم موصى بها","المظهر","انضمام","لا توجد خوادم بعد. اضغط لعب في تطبيق Space Client وأنت متصل بالإنترنت وستظهر القائمة هنا.","إعادة الاتصال","حزم جديدة","حزمي","إضافة","جارٍ الإضافة...","تمت الإضافة","إعادة المحاولة","جارٍ التحميل...","تعذر الوصول إلى modrinth.com. تحقق من الإنترنت ثم افتح هذه الصفحة مرة أخرى.","لم يتم العثور على حزم","لاعب واحد","متصل","الخلفية","تغيير القائمة","العب مجددًا","لا ألعاب بعد","لعب","الأخيرة","أفلت صورة على هذه النافذة لاستخدامها. لقطات الشاشة هنا أيضًا.","تعذر فتح هذا الملف. جرّب PNG أو JPG.","الفضاء","الصور","عوالمي","تكبير","تعتيم","ضبابية","إعادة ضبط","مرّر للتكبير، واسحب للتحريك","هذه الأيقونة صغيرة. العب هناك مرة لحفظ صورة واضحة","لا صور بعد. أفلت صورة على هذه النافذة","لا عوالم بعد","لا خوادم بعد","شخصيتي","مكان الوقوف","يسار","وسط","يمين","حركة تعبيرية","حركة"],
 };
+// words for the looks and the mod groups: 
+const MORE = ['looks', 'visual', 'gameplay', 'buy', 'wear', 'takeoff', 'owned', 'hats', 'face', 'back', 'auras', 'pets', 'emotes', 'nopurse', 'onlyyou', 'emotenote', 'packs', 'serverlist'], MOREIN = {
+  en_us: ['Looks', 'Visual', 'Gameplay', 'Buy', 'Wear', 'Take off', 'Yours', 'Hats', 'Face', 'Back', 'Auras', 'Pets', 'Emotes', 'Start the game from the Space Client app to use your orbs', 'Click a look to try it on. Only you see your looks', 'Emotes need the Emotecraft mod. They are added at your next Play', 'Packs', 'Servers'],
+  es_es: ['Aspecto', 'Visual', 'Juego', 'Comprar', 'Ponerse', 'Quitar', 'Tuyo', 'Gorros', 'Cara', 'Espalda', 'Auras', 'Mascotas', 'Gestos', 'Inicia el juego desde la app Space Client para usar tus orbes', 'Haz clic para probarlo. Solo tú ves tu aspecto', 'Los gestos necesitan el mod Emotecraft. Se añaden en tu próximo Jugar', 'Paquetes', 'Servidores'],
+  fr_fr: ['Apparence', 'Visuel', 'Jeu', 'Acheter', 'Porter', 'Retirer', 'À vous', 'Chapeaux', 'Visage', 'Dos', 'Auras', 'Compagnons', 'Emotes', "Lancez le jeu depuis l'app Space Client pour utiliser vos orbes", 'Cliquez pour essayer. Vous seul voyez votre apparence', 'Les emotes ont besoin du mod Emotecraft. Elles sont ajoutées au prochain Jouer', 'Packs', 'Serveurs'],
+  de_de: ['Aussehen', 'Optik', 'Spiel', 'Kaufen', 'Anziehen', 'Ausziehen', 'Deins', 'Hüte', 'Gesicht', 'Rücken', 'Auren', 'Begleiter', 'Emotes', 'Starte das Spiel über die Space-Client-App, um deine Orbs zu nutzen', 'Klick zum Anprobieren. Nur du siehst dein Aussehen', 'Emotes brauchen den Mod Emotecraft. Sie kommen beim nächsten Spielen dazu', 'Pakete', 'Server'],
+  pt_br: ['Visual', 'Imagem', 'Jogo', 'Comprar', 'Usar', 'Tirar', 'Seu', 'Chapéus', 'Rosto', 'Costas', 'Auras', 'Mascotes', 'Emotes', 'Inicie o jogo pelo app Space Client para usar seus orbes', 'Clique para experimentar. Só você vê seu visual', 'Emotes precisam do mod Emotecraft. Eles entram no próximo Jogar', 'Pacotes', 'Servidores'],
+  ar_sa: ['المظهر', 'مرئي', 'اللعب', 'شراء', 'ارتداء', 'خلع', 'لك', 'قبعات', 'الوجه', 'الظهر', 'هالات', 'رفاق', 'حركات', 'شغّل اللعبة من تطبيق Space Client لاستخدام كراتك', 'انقر للتجربة. أنت فقط ترى مظهرك', 'تحتاج الحركات إلى مود Emotecraft وتُضاف عند اللعب القادم', 'الحزم', 'الخوادم'],
+};
+KEYS.push(...MORE); for (const l of Object.keys(LANG)) LANG[l].push(...MOREIN[l]);
+// Online worlds
+const ONLINE = {
+  "en_us": [
+    "Play with friends",
+    "Go online",
+    "Stop sharing",
+    "Copy address",
+    "Copied",
+    "Getting an address...",
+    "Send this address to your friends. In Java they pick Multiplayer, then Direct Connection.",
+    "On Home in the Space Client app, press Add online worlds. Then press Play again.",
+    "Up to 8 players, you included. Anyone who has the address can try to join, so only give it to friends.",
+    "Open a singleplayer world first.",
+    "No address came. Check your internet, press Stop sharing and try again."
+  ],
+  "es_es": [
+    "Jugar con amigos",
+    "Abrir en línea",
+    "Dejar de compartir",
+    "Copiar dirección",
+    "Copiada",
+    "Buscando una dirección...",
+    "Envía esta dirección a tus amigos. En Java eligen Multijugador y luego Conexión directa.",
+    "En Inicio de la app Space Client, pulsa Add online worlds. Luego pulsa Jugar otra vez.",
+    "Hasta 8 jugadores, contándote a ti. Quien tenga la dirección puede intentar entrar, así que dásela solo a amigos.",
+    "Abre primero un mundo de un jugador.",
+    "No llegó ninguna dirección. Revisa tu internet, deja de compartir e inténtalo otra vez."
+  ],
+  "fr_fr": [
+    "Jouer entre amis",
+    "Mettre en ligne",
+    "Arrêter le partage",
+    "Copier l'adresse",
+    "Copiée",
+    "Recherche d'une adresse...",
+    "Envoyez cette adresse à vos amis. Sur Java, ils choisissent Multijoueur puis Connexion directe.",
+    "Sur l'accueil de l'app Space Client, appuyez sur Add online worlds. Puis relancez avec Jouer.",
+    "Jusqu'à 8 joueurs, vous compris. Toute personne ayant l'adresse peut essayer d'entrer : ne la donnez qu'à des amis.",
+    "Ouvrez d'abord un monde solo.",
+    "Aucune adresse reçue. Vérifiez votre connexion, arrêtez le partage et réessayez."
+  ],
+  "de_de": [
+    "Mit Freunden spielen",
+    "Online gehen",
+    "Teilen beenden",
+    "Adresse kopieren",
+    "Kopiert",
+    "Adresse wird geholt...",
+    "Schick diese Adresse deinen Freunden. In Java wählen sie Mehrspieler und dann Direkte Verbindung.",
+    "Drück in der Space-Client-App auf der Startseite Add online worlds. Dann starte neu mit Spielen.",
+    "Bis zu 8 Spieler, du eingeschlossen. Jeder mit der Adresse kann versuchen beizutreten, gib sie nur Freunden.",
+    "Öffne zuerst eine Einzelspielerwelt.",
+    "Keine Adresse erhalten. Prüf dein Internet, beende das Teilen und versuch es noch einmal."
+  ],
+  "pt_br": [
+    "Jogar com amigos",
+    "Ficar online",
+    "Parar de compartilhar",
+    "Copiar endereço",
+    "Copiado",
+    "Buscando um endereço...",
+    "Envie este endereço aos seus amigos. No Java, eles escolhem Multijogador e depois Conexão direta.",
+    "No Início do app Space Client, aperte Add online worlds. Depois aperte Jogar de novo.",
+    "Até 8 jogadores, contando você. Quem tiver o endereço pode tentar entrar, então passe só para amigos.",
+    "Abra primeiro um mundo de um jogador.",
+    "Nenhum endereço chegou. Confira sua internet, pare de compartilhar e tente de novo."
+  ],
+  "ar_sa": [
+    "العب مع الأصدقاء",
+    "افتح العالم للإنترنت",
+    "أوقف المشاركة",
+    "انسخ العنوان",
+    "تم النسخ",
+    "جارٍ الحصول على عنوان...",
+    "أرسل هذا العنوان إلى أصدقائك. في جافا يختارون اللعب الجماعي ثم الاتصال المباشر.",
+    "في الصفحة الرئيسية لتطبيق Space Client اضغط Add online worlds ثم اضغط العب مرة أخرى.",
+    "حتى 8 لاعبين وأنت منهم. أي شخص لديه العنوان يمكنه محاولة الدخول، فأعطه لأصدقائك فقط.",
+    "افتح عالمًا فرديًا أولًا.",
+    "لم يصل أي عنوان. تحقق من الإنترنت وأوقف المشاركة ثم حاول مرة أخرى."
+  ]
+};
+KEYS.push('friends', 'goonline', 'gooffline', 'copyaddress', 'copied', 'getaddress', 'sendaddress', 'needonline', 'whojoins', 'openworld', 'noaddress'); for (const l of Object.keys(LANG)) LANG[l].push(...ONLINE[l]);
+const Lk = require(path.join(top, 'rocket-launcher', 'src', 'looks.js')), Em = require(path.join(top, 'rocket-launcher', 'src', 'emotes.js'));
+const lookFiles = [[`assets/${id}/looks.json`, JSON.stringify({ looks: Lk.forGame(), emotes: Em.ALL.map(e => ({ id: e.id, name: e.name, price: e.price })) })], ...[...Lk.ALL, ...Em.ALL].map(l => [`assets/${id}/textures/looks/${l.id}.png`, Lk.picture(l)])];
 for (const [l, v] of Object.entries(LANG)) if (v.length !== KEYS.length) throw new Error(`${l} has ${v.length} of ${KEYS.length} words`);
 
 const J = o => JSON.stringify(o, null, 1);
@@ -178,7 +295,7 @@ const lost = [...new Set(walk(path.join(__dirname, 'src')).flatMap(f => fs.readF
   const files = [
     ['META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nFabric-Mapping-Namespace: official\r\n\r\n'],
     ['fabric.mod.json', J({ schemaVersion: 1, id, version: `${VERSION}+${g}`, name: 'Space Client menu', description: 'The Space Client start screen and the Space Mods menu. Press Right Shift in the game to open the menu.', authors: ['Space Client'], icon: `assets/${id}/textures/gui/logo.png`, environment: 'client', mixins: [`${id}.mixins.json`], depends: { fabricloader: '>=0.19.2', minecraft: v.mc, java: '>=25' }, recommends: { 'fabric-api': '*' } })],
-    [`${id}.mixins.json`, J({ required: false, package: pkg.replaceAll('/', '.'), compatibilityLevel: 'JAVA_21', client: Object.keys(mixins), injectors: { defaultRequire: 0 } })], [`assets/${id}/textures/gui/logo.png`, png],
+    [`${id}.mixins.json`, J({ required: false, package: pkg.replaceAll('/', '.'), compatibilityLevel: 'JAVA_21', client: Object.keys(mixins), injectors: { defaultRequire: 0 } })], [`assets/${id}/textures/gui/logo.png`, png], [`assets/${id}/textures/gui/boot.png`, boot], ...lookFiles,
     ...Object.entries(LANG).map(([l, w]) => [`assets/${id}/lang/${l}.json`, J(Object.fromEntries(KEYS.map((k, i) => [`${id}.${k}`, w[i]])))]), ...walk(out).map(f => [path.relative(out, f).replaceAll('\\', '/'), fs.readFileSync(f)]),
   ];
   const to = path.join(top, 'rocket-launcher', 'mods', `${id}-${g}.jar`); fs.writeFileSync(to, makeZip(files)); console.log(`${g}: ${files.length} files, ${fs.statSync(to).size} bytes`);
