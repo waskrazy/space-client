@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const work = process.env.ROCKET_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-build-')), top = path.join(__dirname, '..'), { makeZip } = require(path.join(top, 'rocket-launcher', 'src', 'zip.js'));
 const dot = path.join(process.env.APPDATA, '.minecraft'), jdk = process.env.JDK_BIN || path.join(process.env.LOCALAPPDATA, 'Packages', 'Microsoft.4297127D64EC6_8wekyb3d8bbwe', 'LocalCache', 'Local', 'runtime', 'java-runtime-epsilon', 'windows-x64', 'java-runtime-epsilon', 'bin');
-const VERSION = '1.0.0', GAMES = (process.env.GAMES || '26.1.2,26.2,26.3,26.4').split(','), pkg = 'spaceclient/icon/mixin';
+const VERSION = '1.1.0', GAMES = (process.env.GAMES || '26.1.2,26.2,26.3,26.4').split(','), pkg = 'spaceclient/icon/mixin';
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const mixins = {
   AvatarData: `import net.minecraft.network.syncher.EntityDataAccessor;
@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PlayerTabOverlay.class) public class PlayerList {
   @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true, require = 0)
-  private void spaceclient$icon(PlayerInfo i, CallbackInfoReturnable<Component> r) { if (spaceclient.icon.Icon.has(i.getProfile().id())) r.setReturnValue(spaceclient.icon.Icon.before(r.getReturnValue())); }
+  private void spaceclient$icon(PlayerInfo i, CallbackInfoReturnable<Component> r) { if (spaceclient.icon.Icon.has(i.getProfile().id())) r.setReturnValue(spaceclient.icon.Icon.inList(r.getReturnValue())); }
 }`,
   SkinOptions: `import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
@@ -77,7 +77,7 @@ const J = o => JSON.stringify(o, null, 1), id = 'space-client-icon', files = [
   ['META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nFabric-Mapping-Namespace: official\r\n\r\n'],
   ['fabric.mod.json', J({ schemaVersion: 1, id, version: VERSION, name: 'Space Client icon', description: 'Shows the Space Client icon beside the names of people who play with Space Client. Turn yours off in Options > Skin Customization.', authors: ['Space Client'], icon: `assets/${id}/textures/font/icon.png`, environment: 'client', mixins: [`${id}.mixins.json`], depends: { fabricloader: '>=0.19.2', minecraft: '>=26.1.2 <26.5-', java: '>=25' }, recommends: { 'fabric-api': '*' } })],
   [`${id}.mixins.json`, J({ required: false, package: pkg.replaceAll('/', '.'), compatibilityLevel: 'JAVA_21', client: Object.keys(mixins), injectors: { defaultRequire: 0 } })],
-  [`assets/${id}/font/icon.json`, J({ providers: [{ type: 'bitmap', file: `${id}:font/icon.png`, height: 9, ascent: 8, chars: ['\ue000'] }] })], [`assets/${id}/textures/font/icon.png`, png],
+  [`assets/${id}/font/icon.json`, J({ providers: [{ type: 'bitmap', file: `${id}:font/icon.png`, height: 18, ascent: 13, chars: ['\ue000'] }, { type: 'bitmap', file: `${id}:font/icon.png`, height: 11, ascent: 9, chars: ['\ue001'] }] })], [`assets/${id}/textures/font/icon.png`, png],
   ...Object.entries(LANG).map(([l, [a, b]]) => [`assets/${id}/lang/${l}.json`, J({ [`${id}.option`]: a, [`${id}.tooltip`]: b })]), ...classes,
 ];
 const to = path.join(top, 'rocket-launcher', 'mods', `${id}.jar`); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, makeZip(files)); fs.writeFileSync(path.join(work, 'icon.png'), png); console.log(`${files.length} files, ${fs.statSync(to).size} bytes, work ${work}`);
