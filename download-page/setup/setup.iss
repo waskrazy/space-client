@@ -60,8 +60,8 @@ Source: "{#Node}\LICENSE"; DestDir: "{app}\node"; DestName: "LICENSE.txt"; Flags
 
 [Icons]
 ; through cmd.exe, because Windows only lets you pin icons of programs
-Name: "{userprograms}\{#Icon}"; Filename: "{sys}\cmd.exe"; Parameters: "/c """"{app}\app\Start Space Client.bat"""""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\ui\icon.ico"; Comment: "Minecraft Java and Bedrock launcher"; Flags: runminimized
-Name: "{userdesktop}\{#Icon}"; Filename: "{sys}\cmd.exe"; Parameters: "/c """"{app}\app\Start Space Client.bat"""""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\ui\icon.ico"; Comment: "Minecraft Java and Bedrock launcher"; Flags: runminimized; Tasks: desktopicon
+Name: "{userprograms}\{#Icon}"; Filename: "{sys}\cmd.exe"; Parameters: "/c """"{app}\app\Start Space Client.bat"""""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\ui\icon.ico"; Comment: "Minecraft Java and Bedrock launcher"; AppUserModelID: "SpaceClient.Launcher"; Flags: runminimized
+Name: "{userdesktop}\{#Icon}"; Filename: "{sys}\cmd.exe"; Parameters: "/c """"{app}\app\Start Space Client.bat"""""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\ui\icon.ico"; Comment: "Minecraft Java and Bedrock launcher"; AppUserModelID: "SpaceClient.Launcher"; Flags: runminimized; Tasks: desktopicon
 
 [Registry]
 ; the entry that the old homemade installer left in Installed apps
