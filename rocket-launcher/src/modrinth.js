@@ -91,7 +91,7 @@ async function applyMove(instId, target, say) {
 
 const HOSTS = ['cdn.modrinth.com', 'github.com', 'raw.githubusercontent.com', 'gitlab.com'];
 async function installPack(zip, { name, icon, say = () => { } } = {}) {
-  const info = C.inspect(zip, 'pack.mrpack'); if (info.format === 'curseforge') return cursePack(zip, info, { name, icon, say });
+  const info = C.inspect(zip, 'pack.mrpack'); if (info.format === 'curseforge') return cursePack(zip, info, { name, icon, say }); if (info.format === 'dawn') return dawnPack(zip, info, { name, icon, say });
   if (info.kind !== 'modpack') throw new UserError("This isn't a modpack.");
   const ix = zip.json('modrinth.index.json'), t = info.targets[0], lv = await L.pick(t.loader, t.mc, t.loaderVersion);
   const files = ix.files.filter(f => f.env?.client !== 'unsupported'); for (const f of files) { U.safeJoin(dirs.tmp, f.path); if (!f.downloads?.some(u => { try { const x = new URL(u); return x.protocol === 'https:' && HOSTS.includes(x.host); } catch { return false; } })) throw new UserError(`This modpack downloads "${path.basename(f.path)}" from a site that isn't allowed.`); if (!f.hashes?.sha512 && !f.hashes?.sha1) throw new UserError('This modpack is missing file checksums.'); }
@@ -118,12 +118,44 @@ async function cursePack(zip, info, { name, icon, say }) {
     return { ...I.get(inst.id), manual };
   } catch (e) { I.remove(inst.id); throw e; }
 }
+/** A profile saved by Dawn. It lists its files by checksum; each one is looked up on Modrinth and downloaded from there. */
+async function dawnPack(zip, info, { name, icon, say }) {
+  const FOLDER = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks', shaderpack: 'shaderpacks' }, t = info.targets[0], own = /^dawn-client.*\.jar$/i;
+  const want = (zip.json('dawnpack.json').contentReferences || []).map(c => ({ folder: FOLDER[String(c.type).toLowerCase()], file: U.safeName(c.fileName), sha1: String(c.hashes?.sha1 || '').toLowerCase(), on: c.enabled !== false })).filter(c => c.folder && !own.test(c.file));
+  say('Looking up the files on Modrinth'); const found = await byHash(want.map(c => c.sha1).filter(x => /^[0-9a-f]{40}$/.test(x))), ps = await projects(Object.values(found).map(v => v.project_id)), lv = await L.pick(t.loader, t.mc, t.loaderVersion);
+  const inst = I.create({ name: String(name || info.name).slice(0, 60), mc: t.mc, loader: t.loader, loaderVersion: lv }), root = I.gameDir(inst.id), got = {}; let n = 0;
+  try {
+    for (const x of zip.names()) if (x.startsWith('overrides/') && !x.endsWith('/')) { const rel = x.slice(10); if (/^(\.?dawn|\.mods\/|feather\/)/i.test(rel) || own.test(path.basename(rel))) continue; const d = U.safeJoin(root, rel); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, zip.read(x)); }
+    await U.pool(want, 8, async c => {
+      const v = found[c.sha1], f = v?.files.find(x => x.hashes.sha1 === c.sha1), rel = `${c.folder}/${c.file}`; if (!f) { n++; return; }
+      await download(cdn(f.url), U.safeJoin(root, rel + (c.on ? '' : '.disabled')), { sha1: c.sha1 }); got[rel] = { ...metaOf(v, f, ps[v.project_id]), sha1: c.sha1 }; say(`Downloading ${info.name}`, ++n, want.length);
+    });
+    I.update(inst.id, { files: got, ...(icon ? { icon } : {}) }); const there = c => ['', '.disabled'].some(e => fs.existsSync(path.join(root, c.folder, c.file + e)));
+    return { ...I.get(inst.id), missing: want.filter(c => !there(c)).map(c => c.file) };
+  } catch (e) { I.remove(inst.id); throw e; }
+}
+/** Newer files for the version the instance is on. The Minecraft version itself never changes here. */
+async function updates(instId) {
+  await identify(instId).catch(() => { }); const inst = I.get(instId), out = [], when = v => Date.parse(v?.date_published || v?.date || '') || 0;
+  await U.pool(I.content(instId).filter(c => c.enabled && c.projectId && inst.files[c.rel]?.versionId), 5, async c => {
+    const now = inst.files[c.rel], v = await match(c.projectId, inst, c.kind); if (!v || v.id === now.versionId || primary(v).hashes.sha1 === c.sha1) return;
+    const old = await version(now.versionId).catch(() => null); if (!old || when(v) <= when(old)) return; // never back to an older file
+    out.push({ rel: c.rel, title: c.title, kind: c.kind, projectId: c.projectId, versionId: v.id, from: c.version, to: v.version_number });
+  });
+  return out.sort((a, b) => a.title.localeCompare(b.title));
+}
+async function applyUpdates(instId, say) {
+  say('Looking for updates'); const list = await updates(instId), done = [], failed = []; I.unlocked(instId, list.map(u => u.rel));
+  for (const u of list) { say(`Updating ${u.title}`, done.length + failed.length, list.length); try { await install(instId, u.kind, u.projectId, { versionId: u.versionId, replace: u.rel, say: () => { } }); done.push(u.title); } catch { failed.push(u.title); } }
+  return { done, failed };
+}
 async function installPackById(pid, versionId, say) {
   const p = await project(pid), v = versionId ? await version(versionId) : best(await versions(p.id)); if (!v) throw new UserError('This modpack has no files.');
   say(`Downloading ${p.title}`); return installPack(new Zip(await fetchFile(primary(v), p)), { name: p.title, icon: p.icon_url, say });
 }
 const KITS = {
   speed: { name: 'Performance', text: 'Higher FPS and less stutter', mods: ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast'] },
+  visuals: { name: 'Visuals', text: 'Shader support, moving lights, 3D skins, better animations. Leave it out for the most FPS', mods: ['sodium', 'iris', 'lambdynamiclights', '3dskinlayers', 'not-enough-animations', 'visuality', 'fallingleaves'] },
   shaders: { name: 'Shader support', text: 'Iris, so shader packs work', mods: ['sodium', 'iris'] },
   hud: { name: 'HUD & zoom', text: 'Food info, zoom, tidy F3 screen', mods: ['appleskin', 'zoomify', 'betterf3'] },
   voice: { name: 'Voice chat', text: 'Talk on servers that support it', mods: ['simple-voice-chat'] },
@@ -134,4 +166,4 @@ async function kit(instId, k, say) {
   for (const m of KITS[k].mods) { const inst = I.get(instId); let p; try { p = await project(m); } catch (e) { if (e.status === 404) { missing.push(m); continue; } throw e; } if (Object.values(inst.files).some(f => f.projectId === p.id)) { got.push(p.title); continue; } try { got.push((await install(instId, 'mod', p.id, { say }))[0]); } catch (e) { if (e.code === 'mismatch') missing.push(p.title); else throw e; } }
   return { got, missing };
 }
-module.exports = { search, versions, project, match, supports, install, byHash, projects, identify, planMove, applyMove, installPack, installPackById, KITS, kit, metaOf, primary };
+module.exports = { search, versions, project, match, supports, install, byHash, projects, identify, planMove, applyMove, updates, applyUpdates, installPack, installPackById, KITS, kit, metaOf, primary };

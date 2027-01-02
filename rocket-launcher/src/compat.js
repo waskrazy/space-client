@@ -108,6 +108,10 @@ function inspect(zip, filename = '') {
     const d = i.dependencies, L = { 'fabric-loader': 'fabric', 'quilt-loader': 'quilt', forge: 'forge', neoforge: 'neoforge' }, k = Object.keys(L).find(x => d[x]);
     return { kind: 'modpack', name: i.name, version: i.versionId, targets: [{ loader: k ? L[k] : 'vanilla', loaderVersion: k && d[k], mc: d.minecraft }], madeFor: d.minecraft };
   }
+  if (zip.has('dawnpack.json')) {
+    const p = zip.json('dawnpack.json')?.profile; if (!p?.minecraftVersion) throw new UserError('This Dawn pack is damaged.'); const k = String(p.loader?.kind || '').toLowerCase(), l = ['fabric', 'quilt', 'forge', 'neoforge'].includes(k) ? k : 'vanilla';
+    return { kind: 'modpack', format: 'dawn', name: p.name || filename, madeFor: p.minecraftVersion, targets: [{ loader: l, loaderVersion: l === 'vanilla' ? '' : p.loader.version || '', mc: p.minecraftVersion }] };
+  }
   if (zip.has('manifest.json') && zip.json('manifest.json')?.manifestType === 'minecraftModpack') {
     const m = zip.json('manifest.json'), l = m.minecraft?.modLoaders || [], x = /^(neoforge|forge|fabric|quilt)-(.+)$/.exec((l.find(y => y.primary) || l[0])?.id || '');
     return { kind: 'modpack', format: 'curseforge', name: m.name, version: m.version, madeFor: m.minecraft?.version, targets: [{ loader: x ? x[1] : 'vanilla', loaderVersion: x ? x[2] : '', mc: m.minecraft?.version }] };

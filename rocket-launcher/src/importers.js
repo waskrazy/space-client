@@ -56,17 +56,39 @@ function official(latest) {
   }
   return [...seen.values()];
 }
-const SOURCES = { modrinth: ['Modrinth App', modrinth], curseforge: ['CurseForge app', () => I.curseList()], prism: ['Prism / MultiMC', prism], atlauncher: ['ATLauncher', atlauncher], official: ['Minecraft Launcher', official] };
+/** Dawn: one folder for each profile. Its own mod and files stay behind, because they only work with Dawn. */
+function dawn() {
+  return ls(path.join(data(), '.dawn', 'profiles')).map(p => {
+    const x = readJson(path.join(p, 'profile.json'), null)?.profile, game = path.join(p, '.minecraft'); if (!x?.minecraftVersion || !isDir(game)) return null;
+    const k = loaderOf(x.loader?.kind), own = (readJson(path.join(game, 'dawn-managed-client-mods.json'), null)?.mods || []).map(m => String(m.fileName).toLowerCase());
+    return { path: game, name: x.name || path.basename(p), mc: x.minecraftVersion, loader: k, loaderVersion: k === 'vanilla' ? '' : x.loader.version || '', leave: n => /^(\.?dawn.*|\.mods|feather)$/i.test(n), mod: n => own.includes(n.toLowerCase()) || /^dawn-client/i.test(n) };
+  }).filter(Boolean);
+}
+function fastclient() {
+  return (readJson(path.join(data(), 'FastClient', 'profiles.json'), null)?.profiles || []).map(x => {
+    const game = path.join(data(), '.fastclient', 'profiles', String(x.id)); if (!/^\w[\w.-]*$/.test(String(x.id)) || !x.version || !isDir(game)) return null; const k = loaderOf(x.modLoader);
+    return { path: game, name: x.name || 'FastClient', mc: x.version, loader: k, loaderVersion: k === 'vanilla' ? '' : x.loaderVersion || '', leave: n => /^(\.?fastclient.*|fastpulse|\.mod-health)$/i.test(n), mod: n => /^fastclient/i.test(n) };
+  }).filter(Boolean);
+}
+/** Lunar runs on its own engine, so only the Fabric mods the player added there can come along. */
+function lunar() {
+  return ls(path.join(process.env.ROCKET_IMPORT || os.homedir(), '.lunarclient', 'profiles')).flatMap(p => ls(path.join(p, 'mods'))).map(d => {
+    const m = /^fabric-(\d[\d.]*)$/.exec(path.basename(d)), n = m ? fs.readdirSync(d).filter(f => /\.jar$/i.test(f)).length : 0;
+    return n ? { path: d, name: `Lunar ${m[1]}`, mc: m[1], loader: 'fabric', loaderVersion: '', into: 'mods', only: f => /\.jar(\.disabled)?$/i.test(f) } : null;
+  }).filter(Boolean);
+}
+const SOURCES = { dawn: ['Dawn', dawn], lunar: ['Lunar', lunar], fastclient: ['FastClient', fastclient],  modrinth: ['Modrinth App', modrinth], curseforge: ['CurseForge app', () => I.curseList()], prism: ['Prism / MultiMC', prism], atlauncher: ['ATLauncher', atlauncher], official: ['Minecraft Launcher', official] };
 function list(latest) { return Object.entries(SOURCES).flatMap(([source, [label, f]]) => { try { return f(latest).map(x => ({ source, label, ...x, id: `${source}|${x.path}|${x.key || ''}` })); } catch { return []; } }); }
 
 const KEEP = ['mods', 'config', 'resourcepacks', 'shaderpacks', 'saves', 'screenshots', 'defaultconfigs', 'datapacks', 'options.txt', 'servers.dat'];
 const LEAVE = /^(logs|crash-reports|debug|downloads|natives|\.cache|\.fabric|\.mixin\.out|\.quilt|usercache\.json|launcher_.*|instance\.json|minecraftinstance\.json|hs_err_.*|.*\.log)$/i;
+const ACCOUNT = /^(accounts.*|launcher_accounts.*)\.json$/i; // sign-ins never come along
 async function copy(id, latest, say = () => { }) {
   const x = list(latest).find(i => i.id === id); if (!x) throw new UserError("That instance isn't there any more.");
   const inst = I.create({ name: String(x.name).slice(0, 60), mc: x.mc, loader: x.loader, loaderVersion: x.loaderVersion }), to = I.gameDir(inst.id);
   try {
-    const names = fs.readdirSync(x.path).filter(n => x.main ? KEEP.includes(n) : !LEAVE.test(n)); let n = 0;
-    for (const f of names) { say(`Copying ${f}`, n++, names.length); await fs.promises.cp(path.join(x.path, f), path.join(to, f), { recursive: true, dereference: true }); }
+    const names = fs.readdirSync(x.path).filter(n => x.main ? KEEP.includes(n) : !LEAVE.test(n) && !ACCOUNT.test(n) && !x.leave?.(n) && (!x.only || x.only(n))), mods = path.join(x.path, 'mods'), own = s => { s = s.replace(/^\\\\\?\\/, ''); return x.mod && path.dirname(s) === mods && x.mod(path.basename(s)); }; let n = 0;
+    for (const f of names) { say(`Copying ${f}`, n++, names.length); await fs.promises.cp(path.join(x.path, f), path.join(to, x.into || '', f), { recursive: true, dereference: true, filter: s => !own(s) }); }
     return inst;
   } catch (e) { I.remove(inst.id); throw e.user ? e : new UserError(`Couldn't copy ${x.name}: ${e.code === 'EBUSY' || e.code === 'EPERM' ? 'a file is in use. Close the game and try again.' : e.message}`); }
 }

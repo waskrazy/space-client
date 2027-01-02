@@ -16,6 +16,20 @@ function create({ name, mc, loader = 'vanilla', loaderVersion = '' }) {
 }
 function update(id, p) { const i = { ...get(id), ...p }; if ('name' in p) i.name = cleanName(p.name); writeJson(file(id), i); return i; }
 const setFile = (id, rel, meta) => { const i = get(id); if (meta) i.files[rel] = meta; else delete i.files[rel]; writeJson(file(id), i); };
+/** Minutes played, counted by the mod inside the game. */
+const minutes = id => { try { return Math.floor(Math.max(0, parseInt(fs.readFileSync(path.join(gameDir(id), 'config', 'space-client-playtime.txt'), 'utf8'), 10) || 0) / 60); } catch { return 0; } };
+/** A second instance with everything in it, worlds too. */
+async function duplicate(id, name, say = () => { }) {
+  const from = get(id), to = create({ name: cleanName(name).slice(0, 60), mc: from.mc, loader: from.loader, loaderVersion: from.loaderVersion });
+  try {
+    const names = fs.readdirSync(gameDir(id)).filter(n => !/^(logs|crash-reports)$/i.test(n)); let n = 0;
+    for (const f of names) { say(`Copying ${f}`, n++, names.length); await fs.promises.cp(path.join(gameDir(id), f), path.join(gameDir(to.id), f), { recursive: true }); }
+    fs.rmSync(path.join(gameDir(to.id), 'config', 'space-client-playtime.txt'), { force: true });
+    const { id: a, name: b, created: c, lastPlayed: d, ...rest } = from; return update(to.id, rest);
+  } catch (e) { remove(to.id); throw e.user ? e : new UserError(/EBUSY|EPERM|EACCES/.test(e.code) ? 'A file is in use. Close Minecraft and try again.' : `Couldn't copy ${from.name}: ${e.message}`); }
+}
+/** Windows keeps the files of a running game locked. Better to stop before the first change than halfway. */
+function unlocked(id, rels) { for (const rel of rels) { const f = real(id, rel); if (f) try { fs.renameSync(f, f + '.try'); fs.renameSync(f + '.try', f); } catch { throw new UserError('Close Minecraft first, then update again.'); } } }
 function remove(id) { fs.rmSync(dir(id), { recursive: true, force: true }); }
 
 const cache = new Map();
@@ -39,13 +53,23 @@ function content(id) {
   }
   return out.sort((a, b) => a.title.localeCompare(b.title));
 }
+/** Mods the player turned off inside the game. Windows keeps them locked until Minecraft closes, so it happens here. Gives back what is still locked. */
+const LATER = id => path.join(gameDir(id), 'config', 'space-client-off.json');
+const later = id => { const l = readJson(LATER(id), []); return Array.isArray(l) ? [...new Set(l.filter(n => typeof n === 'string' && /^[^/\\]+\.jar$/i.test(n)))] : []; };
+const setLater = (id, l) => { if (l.length) writeJson(LATER(id), l); else fs.rmSync(LATER(id), { force: true }); };
+function applyOff(id) {
+  if (!fs.existsSync(LATER(id))) return []; let l = []; try { l = later(id); } catch { /* a damaged list: nothing to do */ }
+  const left = l.filter(n => { const f = U.safeJoin(gameDir(id), 'mods/' + n); if (!fs.existsSync(f)) return false; try { fs.renameSync(f, f + '.disabled'); return false; } catch { return true; } });
+  setLater(id, left); return left;
+}
+const forget = (id, rel) => { if (!rel.startsWith('mods/') || !fs.existsSync(LATER(id))) return; try { setLater(id, later(id).filter(n => n !== rel.slice(5))); } catch { } };
 const real = (id, rel) => { if (!/^(mods|resourcepacks|shaderpacks)\/[^/\\]+$/.test(rel)) throw new UserError('Unknown file.'); const f = U.safeJoin(gameDir(id), rel); return fs.existsSync(f) ? f : fs.existsSync(f + '.disabled') ? f + '.disabled' : null; };
-function toggle(id, rel, on) { const f = real(id, rel); if (!f) throw new UserError('That file is gone. Refresh the list.'); const base = f.replace(/\.disabled$/, ''); const to = on ? base : base + '.disabled'; if (f !== to) fs.renameSync(f, to); }
+function toggle(id, rel, on) { const f = real(id, rel); if (!f) throw new UserError('That file is gone. Refresh the list.'); const base = f.replace(/\.disabled$/, ''); const to = on ? base : base + '.disabled'; if (f !== to) fs.renameSync(f, to); forget(id, rel); }
 function drop(id, rel) { const f = real(id, rel); if (f) fs.rmSync(f); setFile(id, rel, null); }
 function add(id, kind, filename, buf, meta) {
   if (!FOLDER[kind]) throw new UserError(`Space Client can't add a ${kind} to an instance.`);
   const n = safeName(filename.replace(/\.disabled$/, '')), rel = `${FOLDER[kind]}/${n}`, f = U.safeJoin(gameDir(id), rel);
-  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); fs.rmSync(f + '.disabled', { force: true });
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); fs.rmSync(f + '.disabled', { force: true }); forget(id, rel);
   setFile(id, rel, meta ? { ...meta, sha1: hash(buf) } : null); return rel;
 }
 
@@ -84,4 +108,4 @@ function curseImport(p) {
   for (const n of ['mods', 'config', 'resourcepacks', 'shaderpacks', 'saves', 'defaultconfigs', 'kubejs', 'scripts', 'options.txt', 'servers.dat']) { const s = path.join(p, n); if (fs.existsSync(s)) fs.cpSync(s, path.join(gameDir(i.id), n), { recursive: true }); }
   return i;
 }
-module.exports = { FOLDER, dir, gameDir, get, list, create, update, remove, setFile, content, toggle, drop, add, describe, exportPack, curseList, curseImport };
+module.exports = { minutes, duplicate, unlocked, FOLDER, dir, gameDir, get, list, create, update, remove, setFile, content, toggle, applyOff, drop, add, describe, exportPack, curseList, curseImport };

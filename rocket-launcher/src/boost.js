@@ -61,4 +61,27 @@ async function light(id, getMods) {
     await getMods(n.id); I.update(n.id, { memory: i.memory, icon: i.icon }); if (U.settings.get().boost !== 'max') U.settings.set({ boost: 'max' }); return I.get(n.id);
   } catch (e) { I.remove(n.id); throw e; }
 }
-module.exports = { light, PROFILES, LEVELS, profile, setProfile, ready };
+/** What the FPS page shows about an instance, and its "only speed mods" switch. Files we know make the game faster, or that Space Client needs, always stay on. */
+const KEEP = /^(sodium-fabric|lithium-fabric|ferritecore|entityculling|immediatelyfast|fabric-api|space-client-)/i, FAR = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32];
+const modFiles = id => { const d = path.join(I.gameDir(id), 'mods'); return fs.existsSync(d) ? fs.readdirSync(d).filter(n => /\.jar(\.disabled)?$/i.test(n)) : []; };
+const packs = id => { try { return JSON.parse(option(id, 'resourcePacks') || '[]').filter(p => /^file\//.test(p)).length; } catch { return 0; } };
+function fps(id) {
+  const i = I.get(id), on = modFiles(id).filter(n => /\.jar$/i.test(n)), word = k => (option(id, k) || '').replace(/"/g, '');
+  return { started: lines(optFile(id)).length > 0, speed: on.filter(n => KEEP.test(n) && !/^(fabric-api|space-client-)/i.test(n)).length, others: on.filter(n => !KEEP.test(n)).length, packs: packs(id), lean: i.leanWas ? i.leanWas.mods.length : null, engine: word('preferredGraphicsBackend'), vsync: word('enableVsync') === 'true', far: parseInt(word('renderDistance'), 10) || null };
+}
+/** Turn off every mod and pack that isn't for speed, and remember them, or put exactly those back. Nothing is deleted. */
+async function lean(id, on, getMods) {
+  const i = I.get(id); if (i.loader !== 'fabric') throw new U.UserError('This needs a Fabric instance.');
+  if (on) {
+    if (i.leanWas) return fps(id); await getMods(); const mods = [], was = option(id, 'resourcePacks');
+    try { for (const n of modFiles(id).filter(n => /\.jar$/i.test(n) && !KEEP.test(n))) { I.toggle(id, `mods/${n}`, false); mods.push(`mods/${n}`); } }
+    catch (e) { for (const r of mods) I.toggle(id, r, true); throw e.code ? new U.UserError('A mod file is in use. Close Minecraft and try again.') : e; }
+    if (was !== null && packs(id)) setOption(id, 'resourcePacks', '["vanilla"]'); I.update(id, { leanWas: { mods, packs: packs(id) || !was ? null : was } });
+  } else if (i.leanWas) {
+    const here = modFiles(id); for (const r of i.leanWas.mods) if (here.includes(r.slice(5) + '.disabled') && !here.includes(r.slice(5))) I.toggle(id, r, true);
+    if (i.leanWas.packs && !packs(id)) setOption(id, 'resourcePacks', i.leanWas.packs); I.update(id, { leanWas: null });
+  }
+  return fps(id);
+}
+function far(id, n) { if (!FAR.includes(n)) throw new U.UserError('Pick a view distance from the list.'); if (!setOption(id, 'renderDistance', n)) throw new U.UserError('Start this instance once first.'); return fps(id); }
+module.exports = { fps, lean, far, light, PROFILES, LEVELS, profile, setProfile, ready };

@@ -50,7 +50,7 @@ function picture(v) {
 }
 const str = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : '';
 const api = {
-  'GET /state': () => ({ version: U.VERSION, instances: I.list().map(i => ({ ...i, files: undefined, sodiumWas: undefined, gameProfile: Bo.profile(i), have: [...new Set(Object.values(i.files || {}).map(m => m.projectId).filter(Boolean))], running: P.running.has(i.id), lastExit: P.lastExit[i.id] || null })), tasks: [...tasks.values()], settings: pub(), account: A.status(), login: P.login(), orbs: Em.purse().orbs, advice: Hl.advice(), canShortcut: Sc.can(), kits: Object.entries(R.KITS).map(([id, k]) => ({ id, ...k })), dataDir: dirs.home }),
+  'GET /state': () => ({ version: U.VERSION, instances: I.list().map(i => ({ ...i, minutes: I.minutes(i.id), files: undefined, sodiumWas: undefined, leanWas: undefined, gameProfile: Bo.profile(i), have: [...new Set(Object.values(i.files || {}).map(m => m.projectId).filter(Boolean))], running: P.running.has(i.id), lastExit: P.lastExit[i.id] || null })), tasks: [...tasks.values()], settings: pub(), account: A.status(), login: P.login(), orbs: Em.purse().orbs, advice: Hl.advice(), canShortcut: Sc.can(), kits: Object.entries(R.KITS).map(([id, k]) => ({ id, ...k })), dataDir: dirs.home }),
   'GET /tick': () => ({ tasks: [...tasks.values()], running: [...P.running.keys()], exits: P.lastExit, account: A.status(), login: P.login() }),
   'GET /versions': async () => { const m = await M.manifest(); return { latest: m.latest, versions: m.versions.map(v => ({ id: v.id, type: v.type })) }; },
   'GET /loaders': q => L.available(str(q.mc, 60)),
@@ -58,10 +58,13 @@ const api = {
   'POST /instances/update': (q, b) => { free(b.id); const p = {}; if ('name' in b) p.name = str(b.name); if ('memory' in b) { const m = Number(b.memory); if (!(m === 0 || (m >= 512 && m <= 65536))) throw new UserError('Memory must be between 512 and 65536 MB.'); p.memory = Math.round(m); } if ('javaArgs' in b) p.javaArgs = str(b.javaArgs, 1000); if ('icon' in b) p.icon = picture(b.icon); return I.update(b.id, p); },
   'POST /instances/delete': (q, b) => { free(b.id); if (P.running.has(b.id)) throw new UserError('Close the game first.'); I.remove(b.id); return {}; },
   'POST /instances/open': (q, b) => { I.get(b.id); openPath(b.log ? path.join(I.dir(b.id), 'rocket-game.log') : I.gameDir(b.id)); return {}; },
+  'POST /instances/copy': (q, b) => lock(b.id, 'Copying the instance', s => I.duplicate(b.id, str(b.name, 60), s)),
+  'POST /updates': (q, b) => lock(b.id, 'Looking for updates', () => R.updates(b.id)),
+  'POST /updates/apply': (q, b) => lock(b.id, 'Updating', s => R.applyUpdates(b.id, s)),
   'POST /instances/export': (q, b) => lock(b.id, 'Exporting modpack', async s => { s('Matching files on Modrinth'); await R.identify(b.id).catch(() => { }); const r = I.exportPack(b.id, { version: str(b.version, 30) || '1.0.0', summary: str(b.summary) }); openPath(dirs.exports); return r; }),
-  'POST /play': (q, b) => lock(b.id, 'Getting the game ready', async s => { if (P.login().name) await Bd.ready(b.id, () => R.install(b.id, 'mod', 'fabric-api', { say: s }), () => Sv.list('liked')).catch(e => console.error(e)); await Bo.ready(b.id, () => R.kit(b.id, 'speed', s)).catch(e => console.error(e)); return { ...await P.play(b.id, s), orbs: Em.played() }; }),
+  'POST /play': (q, b) => lock(b.id, 'Getting the game ready', async s => { if (I.applyOff(b.id).length) throw new UserError('Close Minecraft first, so the mods you turned off in the game can be switched off. Then press Play again.'); if (P.login().name) await Bd.ready(b.id, () => R.install(b.id, 'mod', 'fabric-api', { say: s }), () => Sv.list('liked')).catch(e => console.error(e)); await Bo.ready(b.id, () => R.kit(b.id, 'speed', s)).catch(e => console.error(e)); return { ...await P.play(b.id, s), orbs: Em.played() }; }),
   'POST /shortcut': (q, b) => Sc.make(I.get(b.id)),
-  'GET /content': q => I.content(q.id),
+  'GET /content': q => { I.applyOff(q.id); return I.content(q.id); },
   'POST /content/identify': (q, b) => lock(b.id, 'Recognising files', () => R.identify(b.id)),
   'POST /content/toggle': (q, b) => { free(b.id); I.toggle(b.id, str(b.rel, 400), !!b.on); return {}; },
   'POST /content/delete': (q, b) => { free(b.id); I.drop(b.id, str(b.rel, 400)); return {}; },
@@ -69,6 +72,7 @@ const api = {
   'GET /search': q => R.search({ kind: q.kind, q: str(q.q), all: q.all === '1', sort: str(q.sort) || 'relevance', offset: q.offset, source: q.source, inst: q.id ? I.get(q.id) : null }),
   'GET /supports': q => R.supports(str(q.pid), q.kind),
   'POST /install': (q, b) => b.kind === 'modpack' ? task('Installing modpack', s => R.installPackById(str(b.pid), null, s)) : lock(b.id, 'Installing', s => R.install(b.id, b.kind, str(b.pid), { say: s })),
+  'GET /fps': q => Bo.fps(str(q.id, 80)), 'POST /fps/far': (q, b) => { free(b.id); return Bo.far(b.id, Number(b.n)); }, 'POST /fps/lean': (q, b) => { free(b.id); return lock(b.id, 'Changing mods', s => Bo.lean(b.id, !!b.on, () => R.kit(b.id, 'speed', s))); },
   'POST /instances/light': (q, b) => lock(b.id, 'Making an FPS instance', s => Bo.light(b.id, id => R.kit(id, 'speed', s))),
   'POST /kit': (q, b) => lock(b.id, 'Installing bundle', s => R.kit(b.id, b.kit, s)),
   'POST /move/plan': (q, b) => lock(b.id, 'Checking your files', async s => { const mc = str(b.mc, 60); if (C.isRelease(mc) && C.formatOf(mc) == null) { s('Reading the new version'); await M.clientJar(mc).catch(() => { }); } s('Checking every file against the new version'); return R.planMove(b.id, { mc: str(b.mc, 60), loader: str(b.loader), loaderVersion: str(b.loaderVersion, 60) }); }),
@@ -172,13 +176,19 @@ async function closed(quick) {
   await U.sleep(4000); const limit = () => quick || guest ? GONE : 3500;
   for (;;) { if (windows.size) return; const quiet = Date.now() - lastSeen; if (quiet >= limit() && ![...tasks.values()].some(x => x.state === 'running')) return quit(); if (quiet < 3500) quick = true; await U.sleep(1000); }
 }
+/** Gives the window its own name, icon and start command, so it can be pinned to the taskbar. */
+function nameWindow() {
+  if (plat !== 'windows') return; const top = path.join(__dirname, '..');
+  const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'window.ps1')], { stdio: 'ignore', windowsHide: true, env: { ...process.env, SC_WINDOW: path.join(dirs.home, 'window'), SC_START: path.join(top, 'Start Space Client.bat'), SC_ICON: path.join(top, 'ui', 'icon.ico') } });
+  p.on('error', () => { }); p.unref();
+}
 function openWindow(url, own = true) {
   if (process.env.ROCKET_NO_OPEN) { console.log(url); return; }
   const pf = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
   const c = plat === 'windows' ? pf.flatMap(p => [path.join(p, 'Microsoft/Edge/Application/msedge.exe'), path.join(p, 'Google/Chrome/Application/chrome.exe')]) : plat === 'osx' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'] : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/microsoft-edge'];
   const exe = c.find(f => fs.existsSync(f));
   if (!exe) { const o = plat === 'windows' ? ['rundll32', ['url.dll,FileProtocolHandler', url]] : [plat === 'osx' ? 'open' : 'xdg-open', [url]]; const p = spawn(...o, { stdio: 'ignore' }); p.on('error', () => console.log('Open this address in your browser: ' + url)); return; }
-  const t = Date.now(), p = spawn(exe, [`--app=${url}`, `--user-data-dir=${path.join(dirs.home, 'window')}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,820'], { stdio: 'ignore', detached: !own }); // Windows closes a window together with the program that opened it, unless it is detached
+  const t = Date.now(), p = spawn(exe, [`--app=${url}`, `--user-data-dir=${path.join(dirs.home, 'window')}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,820'], { stdio: 'ignore', detached: !own }); nameWindow(); // Windows closes a window together with the program that opened it, unless it is detached
   if (!own) { p.on('error', () => { }); p.unref(); return; } windows.add(p);
   p.on('error', () => { windows.delete(p); console.log('Open this address in your browser: ' + url); });
   p.on('exit', () => { windows.delete(p); closed(Date.now() - t < 8000); });
@@ -194,4 +204,12 @@ async function main() {
   setInterval(() => { if (Date.now() - lastSeen > 15 * 60e3 && ![...tasks.values()].some(t => t.state === 'running')) quit(); }, 60e3).unref();
 }
 process.on('SIGINT', quit); process.on('SIGTERM', quit);
-if (require.main === module) main(); else module.exports = { main, server, TOKEN, api };
+/** On Windows the app carries on without the black window it was started from. If that fails, it runs here, where you can read why. */
+function start() {
+  if (plat !== 'windows' || process.env.SC_BACK || process.env.ROCKET_NO_OPEN) return main();
+  const file = path.join(dirs.home, 'space-client.log'); let log; try { if (fs.existsSync(file) && fs.statSync(file).size > 1e6) fs.rmSync(file); log = fs.openSync(file, 'a'); } catch { log = 'ignore'; }
+  const p = spawn(process.execPath, [__filename, ...process.argv.slice(2)], { detached: true, windowsHide: true, stdio: ['ignore', log, log], env: { ...process.env, SC_BACK: '1' } }), t = Date.now();
+  p.on('error', () => main()); p.on('exit', code => code ? main() : process.exit(0));
+  const look = setInterval(() => { if (p.exitCode) return clearInterval(look); if (readJson(LOCK, null)?.pid === p.pid || Date.now() - t > 20e3) process.exit(0); }, 200);
+}
+if (require.main === module) start(); else module.exports = { main, server, TOKEN, api };
