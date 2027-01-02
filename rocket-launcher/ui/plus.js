@@ -50,7 +50,7 @@ async function store(box) {
   const b = h('div.stack', intro('Store', e.today ? `You got today's ${e.daily} orbs. Come back tomorrow for more.` : `Your first Play each day gives you ${e.daily} orbs.`, orbs)); box.append(b); let anim = [];
   const search = h('input', { type: 'search', placeholder: 'Search the store', 'aria-label': 'Search the store', oninput: () => { find = search.value.trim().toLowerCase(); fill(); } }); b.append(top, h('div.shop', h('div.stack', grid, h('p.sm.dim', "Orbs are only for this app: they have no money value and can't be bought. Looks work in Java 26.3 and 26.4 with Space Mods, and only you see them. In the game, open them with Looks.")), stage));
   const tabs = () => top.replaceChildren(seg(LOOKKINDS, kind, k => { S.look = kind = k; trying = null; tabs(); fill(); }), h('span.sp'), search);
-  const spend = async (path, body) => { const r = await post(path, body); Object.assign(e, r); Object.assign(wear, r.wear); S.state.orbs = r.orbs; top_(); fill(); };
+  const spend = async (path, body) => { const r = await post(path, body); Object.assign(e, r); Object.assign(wear, r.wear); S.state.orbs = r.orbs; side(); fill(); };
   function card(x) {
     const own = x.owned, on = !x.moves && wear[x.kind] === x.id, art_ = x.moves ? h('canvas', { width: 220, height: 200, 'aria-hidden': 'true' }) : h('img', { src: x.pic, alt: '' }); if (x.moves) anim.push([x, art_]);
     const buy = h('button.main', { disabled: e.orbs < x.price, title: e.orbs < x.price ? `You need ${x.price - e.orbs} more orbs` : '', onclick: go(async () => { await spend('/emotes/buy', { emote: x.id }); if (!x.moves) await spend('/looks/wear', { kind: x.kind, id: x.id }); toast(`${x.name} is yours.`); }) }, `Get for ${x.price} orbs`);

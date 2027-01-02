@@ -205,7 +205,6 @@ Back | رجوع | Atrás | Retour | Zurück | Voltar
 Forward | للأمام | Adelante | Suivant | Vor | Avançar
 Drop to add | أفلت للإضافة | Suelta para añadir | Déposez pour ajouter | Zum Hinzufügen ablegen | Solte para adicionar
 Store | المتجر | Tienda | Boutique | Shop | Loja
-Account | الحساب | Cuenta | Compte | Konto | Conta
 All | الكل | Todo | Tout | Alle | Tudo
 Hats | قبعات | Gorros | Chapeaux | Hüte | Chapéus
 Face | الوجه | Cara | Visage | Gesicht | Rosto
@@ -245,6 +244,56 @@ Reset settings | إعادة ضبط الإعدادات | Restablecer ajustes | R�
 Reset | إعادة ضبط | Restablecer | Réinitialiser | Zurücksetzen | Redefinir
 Make an FPS instance | إنشاء نسخة FPS | Crear instancia de FPS | Créer une instance FPS | FPS-Instanz erstellen | Criar instância de FPS
 Make an FPS instance? | إنشاء نسخة FPS؟ | ¿Crear instancia de FPS? | Créer une instance FPS ? | FPS-Instanz erstellen? | Criar instância de FPS?
+Jump back in | عد إلى اللعب | Vuelve a jugar | Reprendre | Weiterspielen | Volte a jogar
+Built in and ready | مدمج وجاهز | Incluido y listo | Intégré et prêt | Eingebaut und bereit | Incluído e pronto
+Space Mods need a Fabric instance on Minecraft 26.3 or 26.4 | تحتاج Space Mods إلى نسخة Fabric على ماينكرافت 26.3 أو 26.4 | Space Mods necesita una instancia de Fabric en Minecraft 26.3 o 26.4 | Space Mods demande une instance Fabric sur Minecraft 26.3 ou 26.4 | Space Mods braucht eine Fabric-Instanz auf Minecraft 26.3 oder 26.4 | Space Mods precisa de uma instância Fabric no Minecraft 26.3 ou 26.4
+FPS Boost, Space Mods, looks and your own online world in one client. | تعزيز FPS وSpace Mods والمظاهر وعالمك على الإنترنت في برنامج واحد. | FPS Boost, Space Mods, estilos y tu propio mundo en línea en un solo cliente. | FPS Boost, Space Mods, styles et ton propre monde en ligne dans un seul client. | FPS Boost, Space Mods, Looks und deine eigene Online-Welt in einem Client. | FPS Boost, Space Mods, visuais e seu próprio mundo online em um só cliente.
+Minecraft {0}, ready to go | ماينكرافت {0} جاهز | Minecraft {0}, listo para jugar | Minecraft {0}, prêt à jouer | Minecraft {0}, startbereit | Minecraft {0}, pronto para jogar
+Minecraft is running | ماينكرافت قيد التشغيل | Minecraft está en marcha | Minecraft est en cours | Minecraft läuft | Minecraft está em execução
+Sodium and more | Sodium والمزيد | Sodium y más | Sodium et plus | Sodium und mehr | Sodium e mais
+Keystrokes | الأزرار المضغوطة | Teclas pulsadas | Touches pressées | Tastenanzeige | Teclas pressionadas
+Click counter | عداد النقرات | Contador de clics | Compteur de clics | Klickzähler | Contador de cliques
+Coordinates | الإحداثيات | Coordenadas | Coordonnées | Koordinaten | Coordenadas
+Armor status | حالة الدرع | Estado de la armadura | État de l'armure | Rüstungszustand | Estado da armadura
+Look closer | انظر عن قرب | Mira de cerca | Regarder de près | Näher ansehen | Veja de perto
+Hats, wings, pets | قبعات وأجنحة وحيوانات | Sombreros, alas, mascotas | Chapeaux, ailes, animaux | Hüte, Flügel, Tiere | Chapéus, asas, pets
+How do you want to start? | كيف تريد أن تبدأ؟ | ¿Cómo quieres empezar? | Comment veux-tu commencer ? | Wie möchtest du anfangen? | Como você quer começar?
+Custom | مخصص | Personalizada | Personnalisée | Eigene | Personalizada
+Pick any version, with Space Client or plain. | اختر أي إصدار، مع Space Client أو بدونه. | Elige cualquier versión, con Space Client o sin nada. | Choisis une version, avec Space Client ou sans rien. | Jede Version, mit Space Client oder pur. | Escolha qualquer versão, com Space Client ou pura.
+From a launcher | من مشغّل آخر | Desde un launcher | Depuis un launcher | Aus einem Launcher | De um launcher
+Bring your profiles with you. | أحضر ملفاتك الشخصية معك. | Trae tus perfiles contigo. | Apporte tes profils avec toi. | Bring deine Profile mit. | Traga seus perfis com você.
+From a file | من ملف | Desde un archivo | Depuis un fichier | Aus einer Datei | De um arquivo
+Open a saved profile or modpack. | افتح ملفًا محفوظًا أو حزمة مودات. | Abre un perfil guardado o un modpack. | Ouvre un profil enregistré ou un modpack. | Öffne ein gespeichertes Profil oder Modpack. | Abra um perfil salvo ou um modpack.
+Nothing found here yet | لم يُعثر على شيء بعد | Aún no se encontró nada | Rien trouvé pour l'instant | Noch nichts gefunden | Nada encontrado ainda
+What should be in it? | ماذا تريد أن يكون فيها؟ | ¿Qué debe incluir? | Que doit-elle contenir ? | Was soll drin sein? | O que deve ter nela?
+Performance mods, voice chat and visuals, ready to go. | مودات الأداء والدردشة الصوتية والمؤثرات البصرية جاهزة. | Mods de rendimiento, chat de voz y efectos visuales, listos. | Mods de performance, chat vocal et visuels, prêts. | Leistungs-Mods, Sprachchat und schönere Grafik, startklar. | Mods de desempenho, chat de voz e visuais, prontos.
+Performance | الأداء | Rendimiento | Performance | Leistung | Desempenho
+Higher FPS and less stutter | FPS أعلى وتقطيع أقل | Más FPS y menos tirones | Plus de FPS et moins de saccades | Mehr FPS und weniger Ruckler | Mais FPS e menos travadas
+Shader support | دعم الشيدرز | Shaders | Shaders | Shader | Shaders
+Iris, so shader packs work | Iris لتعمل حزم الشيدرز | Iris, para que funcionen los shaders | Iris, pour que les shaders marchent | Iris, damit Shader funktionieren | Iris, para os shaders funcionarem
+HUD & zoom | الواجهة والتقريب | HUD y zoom | HUD et zoom | HUD und Zoom | HUD e zoom
+Food info, zoom, tidy F3 screen | معلومات الطعام والتقريب وشاشة F3 مرتبة | Info de comida, zoom y pantalla F3 ordenada | Infos nourriture, zoom, écran F3 rangé | Essensinfos, Zoom, aufgeräumter F3-Bildschirm | Info de comida, zoom e tela F3 organizada
+Voice chat | الدردشة الصوتية | Chat de voz | Chat vocal | Sprachchat | Chat de voz
+Talk on servers that support it | تحدّث في الخوادم التي تدعمها | Habla en servidores que lo permitan | Parle sur les serveurs compatibles | Sprich auf Servern, die das können | Fale em servidores compatíveis
+Online worlds | عوالم على الإنترنت | Mundos en línea | Mondes en ligne | Online-Welten | Mundos online
+Open your own world to friends with e4mc, free | افتح عالمك لأصدقائك مع e4mc مجانًا | Abre tu mundo a tus amigos con e4mc, gratis | Ouvre ton monde à tes amis avec e4mc, gratuit | Öffne deine Welt für Freunde mit e4mc, kostenlos | Abra seu mundo para amigos com e4mc, grátis
+Visuals | المؤثرات البصرية | Efectos visuales | Visuels | Schönere Grafik | Visuais
+Shader support, moving lights, 3D skins, better animations. Leave it out for the most FPS | دعم الشيدرز وأضواء متحركة وسكنات ثلاثية الأبعاد وحركات أفضل. اتركها للحصول على أعلى FPS | Shaders, luces móviles, skins 3D y mejores animaciones. Quítalo para tener más FPS | Shaders, lumières mobiles, skins 3D et meilleures animations. Laisse-le de côté pour un maximum de FPS | Shader, bewegliches Licht, 3D-Skins, bessere Animationen. Weglassen für die meisten FPS | Shaders, luzes móveis, skins 3D e animações melhores. Deixe de fora para ter mais FPS
+Minecraft as it is, without any mods. | ماينكرافت كما هي، بدون مودات. | Minecraft tal cual, sin mods. | Minecraft tel quel, sans mods. | Minecraft pur, ohne Mods. | Minecraft como é, sem mods.
+Another loader | محمّل آخر | Otro cargador | Un autre chargeur | Anderer Loader | Outro carregador
+Pick Forge, NeoForge, Quilt or Fabric yourself. | اختر Forge أو NeoForge أو Quilt أو Fabric بنفسك. | Elige tú Forge, NeoForge, Quilt o Fabric. | Choisis toi-même Forge, NeoForge, Quilt ou Fabric. | Wähle Forge, NeoForge, Quilt oder Fabric selbst. | Escolha você mesmo Forge, NeoForge, Quilt ou Fabric.
+Copy this instance | نسخ هذه النسخة | Copiar esta instancia | Copier cette instance | Diese Instanz kopieren | Copiar esta instância
+Make a copy | إنشاء نسخة | Hacer una copia | Faire une copie | Kopie erstellen | Fazer uma cópia
+Makes a second one with the same mods, packs, settings and worlds. What you change in one stays out of the other. | ينشئ نسخة ثانية بنفس المودات والحزم والإعدادات والعوالم. ما تغيّره في واحدة لا يؤثر في الأخرى. | Crea otra con los mismos mods, paquetes, ajustes y mundos. Lo que cambies en una no afecta a la otra. | En crée une deuxième avec les mêmes mods, packs, réglages et mondes. Changer l'une ne change pas l'autre. | Erstellt eine zweite mit denselben Mods, Paketen, Einstellungen und Welten. Änderungen in einer betreffen die andere nicht. | Cria outra com os mesmos mods, pacotes, ajustes e mundos. O que mudar em uma não muda a outra.
+Check for updates | البحث عن تحديثات | Buscar actualizaciones | Chercher des mises à jour | Nach Updates suchen | Procurar atualizações
+Everything is up to date. | كل شيء محدّث. | Todo está al día. | Tout est à jour. | Alles ist aktuell. | Tudo está atualizado.
+{0} updates | {0} تحديثات | {0} actualizaciones | {0} mises à jour | {0} Updates | {0} atualizações
+Your instance stays on Minecraft {0}. Only these files change. | تبقى نسختك على ماينكرافت {0}. تتغير هذه الملفات فقط. | Tu instancia sigue en Minecraft {0}. Solo cambian estos archivos. | Ton instance reste sur Minecraft {0}. Seuls ces fichiers changent. | Deine Instanz bleibt bei Minecraft {0}. Nur diese Dateien ändern sich. | Sua instância continua no Minecraft {0}. Só estes arquivos mudam.
+Not now | ليس الآن | Ahora no | Pas maintenant | Nicht jetzt | Agora não
+Update all | تحديث الكل | Actualizar todo | Tout mettre à jour | Alle aktualisieren | Atualizar tudo
+Played for {0} min | مدة اللعب {0} دقيقة | Jugado {0} min | Joué {0} min | {0} Min. gespielt | Jogado por {0} min
+Played for {0} h {1} min | مدة اللعب {0} ساعة و{1} دقيقة | Jugado {0} h {1} min | Joué {0} h {1} min | {0} Std. {1} Min. gespielt | Jogado por {0} h {1} min
+From Lunar, only the mods you added yourself can come along. Lunar's own mods stay in Lunar. | من Lunar تنتقل فقط المودات التي أضفتها بنفسك. مودات Lunar الخاصة تبقى فيه. | De Lunar solo pueden venir los mods que añadiste tú. Los propios de Lunar se quedan allí. | De Lunar, seuls les mods que tu as ajoutés peuvent venir. Ceux de Lunar y restent. | Aus Lunar kommen nur die Mods mit, die du selbst hinzugefügt hast. Lunars eigene bleiben dort. | Do Lunar só podem vir os mods que você adicionou. Os próprios do Lunar ficam lá.
 `;
 let LANG = 'en', EXACT = new Map(), LIKE = [];
 function setLang(want) {

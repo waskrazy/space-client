@@ -42,7 +42,7 @@ async function shots(box) {
 async function openShot(s, when) { const u = await shotUrl(s), d = dialog(`${s.name}, ${when}`, h('img.big', { src: u, alt: `Screenshot from ${s.name}` }), [['Open folder', 'open'], ['Close', null, 'main']]); $('dialog').classList.add('wide'); if (await d === 'open') await post('/shots/open', { from: s.from }); }
 
 // ---- orbs and emotes
-const orb = v => h('span.orbs', h('i', { 'aria-hidden': 'true' }), `${v.toLocaleString('en')} orbs`), EMOTECRAFT = 'pZ2wrerK';
+const orb = v => h('span.orbs', art('orb'), `${v.toLocaleString('en')} orbs`), EMOTECRAFT = 'pZ2wrerK';
 async function useEmotes() {
   if (!cur().have.includes(EMOTECRAFT) && !await install('mod', EMOTECRAFT, 'Emotecraft')) return;
   const i = cur(), r = await post('/emotes/put', { id: i.id }); toast(`${r.added} emote${r.added > 1 ? 's are' : ' is'} in ${i.name}. In the game, press B and set up your wheel.`, false, 14000);

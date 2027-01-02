@@ -17,6 +17,8 @@ const ART = {
   settings: '....gggg..../.gg.gwwg.gg./.gggwwwwggg./..gwwwwwwg../gggww..wwddd/gwww....wwdd/gwww....wwdd/gggww..wwddd/..gwwwwwdg../.ggdwwwdddd./.gg.dddd.dd./....dddd....',
   rocket: '....r..../...rrr.../...wwg.../..wwwwg../..wbbwg../..wbbwg../..wwwwg../..wwwwg../.rwwwwgr./rrwwwwgrr/rr.ddd.rr',
   ufo: '....www..../...wbbbw.../..wbwbbbw../.ddddddddd./dgydgygdgyd/..ddddddd..',
+  orb: '____________/____mmmm____/___mmmmmm_yy/__mwwmmmmyy_/__mwwmmmyyM_/__mmmmyyyMM_/__mmyyymmMM_/_yyyymmmMMM_/yyy_mmmMMM__/yy___MMMM___/____________',
+  fps: '_______yyy__/______yyy___/_____yyy____/____yyy_____/___yyyyyyy__/__yyyyyyy___/_____ooo____/____ooo_____/___ooo______/___oo_______/__oo________/__o_________',
   flame: 'yyyyy/.ywy./.yoy./..o..'
 };
 /** One of the pictures above, as a canvas. */
@@ -49,7 +51,7 @@ let skyWait; addEventListener('resize', () => { clearTimeout(skyWait); skyWait =
 const WORLDS = {
   mod: ['#2a1420', '#6b3324', '#f0a15f', '#b86b43', '#8a4a30'], resourcepack: ['#0d2030', '#1e5a66', '#79b356', '#4f8a4a', '#2f6b4c'], shader: ['#2b1238', '#a0486a', '#ffd35a', '#f0a15f', '#6a2c5c'], modpack: ['#1c1838', '#4c3f86', '#c8a070', '#8a6a4a', '#5f4a78'],
   servers: ['#0a1c38', '#1f5488', '#c3cbdc', '#7a839c', '#2f5f8c'], shots: ['#101a34', '#3a4f86', '#3fa7d6', '#2a6fa8', '#5a6a96'], emotes: ['#22103c', '#6d55c0', '#a78bfa', '#6d55c0', '#4a3a92'], skins: ['#101736', '#3f4b86', '#e5483c', '#9c2f38', '#7a839c'],
-  studio: ['#14243a', '#3c7a78', '#ffd35a', '#c8923a', '#3c9379'], settings: ['#12162c', '#3a4262', '#9aa3ba', '#626b84', '#4a5270'], bedrock: ['#161a24', '#454e60', '#5cc4a2', '#3c9379', '#5e6676']
+  fps: ['#1a1030', '#7a3a5c', '#ffd35a', '#f0a15f', '#5c3a6a'], studio: ['#14243a', '#3c7a78', '#ffd35a', '#c8923a', '#3c9379'], settings: ['#12162c', '#3a4262', '#9aa3ba', '#626b84', '#4a5270'], bedrock: ['#161a24', '#454e60', '#5cc4a2', '#3c9379', '#5e6676']
 };
 const mix = (a, b, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - t) + parseInt(b.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 function world(key) {
@@ -70,13 +72,6 @@ function planet(pic, id) {
   return h('span.planet', half(-1), h('span.globe', pic), half(1));
 }
 
-// ---- the bar beside the menu slides to the page you are on
-let lastStop = null;
-function fly() {
-  const s = document.getElementById('side'), to = s.querySelector('.nav[aria-current=true]'); if (!to) { lastStop = null; return; }
-  const e = h('i.mark', { 'aria-hidden': 'true' }), y = to.offsetTop + 8; e.style.top = y + 'px'; e.style.height = to.offsetHeight - 16 + 'px'; s.append(e);
-  if (lastStop != null && lastStop !== y && moving()) e.animate([{ transform: `translateY(${lastStop - y}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,.7,.3,1)' }); lastStop = y;
-}
 /** Starts the take-off. Call what it returns to bring the rocket back. */
 function liftoff() { const e = document.querySelector('.me .ship'); hyperspace(e ? 1000 : 0); e?.classList.add('lift'); return () => e?.classList.remove('lift'); }
 
