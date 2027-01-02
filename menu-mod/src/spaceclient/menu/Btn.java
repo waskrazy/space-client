@@ -14,6 +14,7 @@ public class Btn extends AbstractButton {
     @Override public void onPress(InputWithModifiers i) { press.run(); }
     @Override protected void extractContents(GuiGraphicsExtractor g/*P*/) { look.draw(g, this, active && (isHovered() || isFocused())); }
     @Override protected void updateWidgetNarration(NarrationElementOutput o) { defaultButtonNarrationText(o); }
+    boolean lit() { return active && (isHovered() || isFocused()); }
     String label() { return getMessage().getString(); }
     private void words(GuiGraphicsExtractor g, int room) { Draw.mid(g, Draw.fit(label(), getWidth() - room), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, active ? Draw.WHITE : 0xFF7A819C); }
     private void pic(GuiGraphicsExtractor g, String p) { Draw.pic(g, p, getX() + 6, getY() + (getHeight() - 16) / 2, 16, 16); }

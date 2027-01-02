@@ -11,6 +11,7 @@ public final class Conf {
     private static final Properties shared = read("space-client-menu.properties");
     private static int profile = Math.clamp(num(shared.getProperty("profile"), 0), 0, PROFILES.length - 1);
     private static Properties mods = read(file(profile));
+    /** Goes up with every change, so others know when to look again. */ static int rev;
     private Conf() { }
 
     private static String file(int n) { return "space-client-mods-" + (n + 1) + ".properties"; }
@@ -29,10 +30,10 @@ public final class Conf {
     static int num(String s, int d) { try { return Integer.parseInt(s); } catch (NumberFormatException e) { return d; } }
 
     public static int profile() { return profile; }
-    public static void profile(int n) { profile = n; share("profile", String.valueOf(n)); mods = read(file(n)); }
+    public static void profile(int n) { profile = n; rev++; share("profile", String.valueOf(n)); mods = read(file(n)); rev++; }
     public static String shared(String k, String d) { return shared.getProperty(k, d); }
-    public static void share(String k, String v) { shared.setProperty(k, v); write("space-client-menu.properties", shared); }
+    public static void share(String k, String v) { rev++; shared.setProperty(k, v); write("space-client-menu.properties", shared); }
     public static String get(String k) { return mods.getProperty(k); }
     public static int get(String k, int d) { return num(mods.getProperty(k), d); }
-    public static void set(String k, String v) { if (v == null) mods.remove(k); else mods.setProperty(k, v); write(file(profile), mods); }
+    public static void set(String k, String v) { rev++; if (v == null) mods.remove(k); else mods.setProperty(k, v); write(file(profile), mods); }
 }
