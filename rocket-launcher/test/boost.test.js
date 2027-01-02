@@ -24,3 +24,10 @@ test('the profile is read and changed, and only where the menu fits', () => {
   const i = make('26.4'); const st = () => api['GET /state']().instances.find(x => x.id === i.id); A.equal(st().gameProfile, 0); A.equal(api['POST /game-profile']({}, { id: i.id, n: 1 }).gameProfile, 1); A.equal(st().gameProfile, 1);
   A.throws(() => Bo.setProfile(i.id, 7)); A.throws(() => Bo.setProfile(make('1.21.4').id, 1)); A.equal(Bo.profile(make('26.2')), null); A.equal('sodiumWas' in st() && st().sodiumWas !== undefined, false);
 });
+test('only speed mods: the others are turned off, not deleted, and the same ones come back', async () => {
+  const i = make(), d = path.join(I.gameDir(i.id), 'mods'), names = () => fs.readdirSync(d).sort(), opt = path.join(I.gameDir(i.id), 'options.txt'); for (const n of ['sodium-fabric-1.jar', 'fabric-api-1.jar', 'space-client-menu.jar', 'sodium-extra-1.jar', 'Essential.jar', 'old.jar.disabled']) fs.writeFileSync(path.join(d, n), n);
+  fs.writeFileSync(opt, 'renderDistance:12\nenableVsync:true\nresourcePacks:["vanilla","file/a b.zip"]\n'); const before = names(), s = api['GET /fps']({ id: i.id }); A.equal(s.others, 2); A.equal(s.packs, 1); A.equal(s.speed, 1); A.equal(s.vsync, true); A.equal(s.far, 12); A.equal(s.lean, null);
+  let got = 0; const r = await Bo.lean(i.id, true, async () => { got++; }); A.equal(got, 1); A.equal(r.others, 0); A.equal(r.lean, 2); A.equal(r.packs, 0); A.deepEqual(names(), ['Essential.jar.disabled', 'fabric-api-1.jar', 'old.jar.disabled', 'sodium-extra-1.jar.disabled', 'sodium-fabric-1.jar', 'space-client-menu.jar'].sort());
+  await Bo.lean(i.id, true, () => A.fail()); const e = await Bo.lean(i.id, false, () => A.fail()); A.deepEqual(names(), before); A.equal(e.lean, null); A.match(fs.readFileSync(opt, 'utf8'), /resourcePacks:\["vanilla","file\/a b\.zip"\]/); A.match(fs.readFileSync(opt, 'utf8'), /renderDistance:12/);
+  A.equal(Bo.far(i.id, 5).far, 5); A.throws(() => Bo.far(i.id, 7)); A.throws(() => Bo.far(make().id, 5)); await A.rejects(Bo.lean(make('1.21.4', 'vanilla').id, true, () => A.fail())); A.equal('leanWas' in JSON.parse(JSON.stringify(api['GET /state']().instances[0])), false);
+});
