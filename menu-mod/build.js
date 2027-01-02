@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const work = process.env.ROCKET_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-build-')), top = path.dirname(__dirname), { makeZip, Zip } = require(path.join(top, 'rocket-launcher', 'src', 'zip.js'));
 const dot = path.join(process.env.APPDATA, '.minecraft'), jdk = process.env.JDK_BIN || path.join(process.env.LOCALAPPDATA, 'Packages', 'Microsoft.4297127D64EC6_8wekyb3d8bbwe', 'LocalCache', 'Local', 'runtime', 'java-runtime-epsilon', 'windows-x64', 'java-runtime-epsilon', 'bin');
-const VERSION = '1.2.0', id = 'space-client-menu', pkg = 'spaceclient/menu/mixin', walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const VERSION = '1.4.0', id = 'space-client-menu', pkg = 'spaceclient/menu/mixin', walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const GAMES = { 26.3: { mc: '>=26.3 <26.4-', P: ', int mx, int my, float pt', A: ', mx, my, pt', X: 'mx', Y: 'my', D: ', net.minecraft.client.DeltaTracker dt', PAN: ', pt', FOG: '', TEX: 'tm.register(i, new net.minecraft.client.renderer.texture.DynamicTexture(() -> id, n));' }, 26.4: { mc: '>=26.4 <26.5-', P: '', A: '', X: 'g.mouseX()', Y: 'g.mouseY()', D: '', PAN: '', FOG: ', boolean more', TEX: 'tm.registerProvider(i, new net.minecraft.client.renderer.texture.ExternalTextureProvider(net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> id, n))); n.close();' } };
 const G = 'net.minecraft.client.gui.GuiGraphicsExtractor', CI = 'org.spongepowered.asm.mixin.injection.callback.CallbackInfo', CR = CI + 'Returnable', M = 'spaceclient.menu.';
 const CS = 'net.minecraft.client.renderer.state.level.CameraRenderState', HAND = 'net.minecraft.client.renderer.state.level.PlayerRenderState a, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState b, float d, float e, net.minecraft.world.InteractionHand h, float i, net.minecraft.world.item.ItemStack j, float k, com.mojang.blaze3d.vertex.PoseStack s, net.minecraft.client.renderer.SubmitNodeCollector n, int l';
@@ -13,9 +13,9 @@ const mixins = {
   @org.spongepowered.asm.mixin.Unique private boolean spaceclient$on;
   private TitleMix() { super(null); }
   @org.spongepowered.asm.mixin.Shadow private net.minecraft.network.chat.Component getMultiplayerDisabledReason() { throw new AssertionError(); }
-  @Inject(method = "init", at = @At("HEAD"), cancellable = true, require = 0) private void spaceclient$init(${CI} c) {
-    spaceclient$on = !minecraft.isDemo() && ${M}Mods.on("title"); if (!spaceclient$on) return;
-    ${M}Home.fill((net.minecraft.client.gui.screens.TitleScreen) (Object) this, getMultiplayerDisabledReason(), this::addRenderableWidget); c.cancel();
+  @Inject(method = "init", at = @At("TAIL"), require = 0) private void spaceclient$init(${CI} c) {
+    spaceclient$on = !minecraft.isDemo() && ${M}Mods.on("title"); if (!spaceclient$on) return; clearWidgets();
+    ${M}Home.fill((net.minecraft.client.gui.screens.TitleScreen) (Object) this, getMultiplayerDisabledReason(), this::addRenderableWidget);
   }
   @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true, require = 0) private void spaceclient$draw(${G} g/*P*/, ${CI} c) {
     if (!spaceclient$on) return; if (!${M}Pics.draw(g, width, height)) { extractPanorama(g/*PAN*/); extractBlurredBackground(g); } ${M}Home.shade(g, width, height);
@@ -26,10 +26,10 @@ const mixins = {
   @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private boolean showPauseMenu;
   private PauseMix() { super(null); }
   @Inject(method = "init", at = @At("TAIL"), require = 0) private void spaceclient$button(${CI} c) {
-    if (!showPauseMenu) return; if (!${M}Mods.on("pausemenu")) { addRenderableWidget(${M}Pause.button(this)); return; }
+    if (!showPauseMenu) return; if (!${M}Anchor.panel(this)) { addRenderableWidget(${M}Pause.button(this)); return; }
     var old = new java.util.ArrayList<>(children()); clearWidgets(); ${M}Pause.fill(this, old, this::addRenderableWidget);
   }
-  @Inject(method = "extractBackground", at = @At("TAIL"), require = 0) private void spaceclient$panel(${G} g/*P*/, ${CI} c) { if (showPauseMenu && ${M}Mods.on("pausemenu")) ${M}Pause.panel(g, this); }
+  @Inject(method = "extractBackground", at = @At("TAIL"), require = 0) private void spaceclient$panel(${G} g/*P*/, ${CI} c) { if (showPauseMenu && ${M}Anchor.panel(this)) ${M}Pause.panel(g, this); }
 }`],
   WearMix: ['net.minecraft.client.renderer.entity.player.AvatarRenderer', `public abstract class WearMix extends net.minecraft.client.renderer.entity.LivingEntityRenderer<net.minecraft.client.player.AbstractClientPlayer, net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel> {
   private WearMix() { super(null, null, 0); }
@@ -51,6 +51,7 @@ const mixins = {
 }`],
   PhotoMix: ['net.minecraft.client.renderer.GameRenderer', `public abstract class PhotoMix {
   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;tryTakeScreenshotIfNeeded()V"), require = 0) private void spaceclient$photo(${CI} c) { ${M}Pics.frame(); }
+  @Inject(method = "render", at = @At("HEAD"), require = 0) private void spaceclient$pulse(${CI} c) { ${M}FpsPage.pulse(); ${M}Time.pulse(); }
 }`],
   ConnectMix: ['net.minecraft.client.gui.screens.ConnectScreen', `public abstract class ConnectMix extends net.minecraft.client.gui.screens.Screen {
   private ConnectMix() { super(null); }
@@ -177,6 +178,8 @@ const ROCKET = ['................', '.......rr.......', '......rrrr......', '...
 const BW = 15 + [...word].reduce((n, c) => n + wide(c) + 1, -1), BH = 14, bp = Buffer.alloc(BW * BH * 4), dot1 = (x, y, c) => bp.set([...c, 255], (y * BW + x) * 4); ROCKET.slice(1, 15).forEach((r, y) => [...r.slice(3, 13)].forEach((c, x) => RC[c] && dot1(x, y, RC[c]))); let bx = 15; for (const ch of word) { if (ch !== ' ') FONT[ch].split(' ').forEach((r, y) => [...r].forEach((b, x) => b === '1' && dot1(bx + x, 4 + y, [255, 255, 255]))); bx += wide(ch) + 1; }
 const bh = Buffer.from(head); bh.writeUInt32BE(BW); bh.writeUInt32BE(BH, 4); const br = []; for (let y = 0; y < BH; y++) br.push(Buffer.from([0]), bp.subarray(y * BW * 4, (y + 1) * BW * 4)); const boot = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', bh), chunk('IDAT', zlib.deflateSync(Buffer.concat(br))), chunk('IEND', Buffer.alloc(0))]);
 
+const sq = Buffer.alloc(14 * 14 * 4); ROCKET.slice(1, 15).forEach((r, y) => [...r.slice(1, 15)].forEach((c, x) => RC[c] && sq.set([...RC[c], 255], (y * 14 + x) * 4))); const sh = Buffer.from(head); sh.writeUInt32BE(14); sh.writeUInt32BE(14, 4); const sr = []; for (let y = 0; y < 14; y++) sr.push(Buffer.from([0]), sq.subarray(y * 56, y * 56 + 56)); const rocketPic = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', sh), chunk('IDAT', zlib.deflateSync(Buffer.concat(sr))), chunk('IEND', Buffer.alloc(0))]);
+
 // ---- words, in the languages the app speaks. Mod names and descriptions are in English.
 const KEYS = ['enabled', 'disabled', 'search', 'all', 'on', 'favorites', 'favorite', 'settings', 'profile', 'move', 'done', 'nothing', 'place', 'auto', 'reset', 'press', 'none', 'drag', 'nohud', 'servers', 'cosmetics', 'join', 'noservers', 'reconnect', 'newpacks', 'mypacks', 'add', 'adding', 'added', 'failed', 'loading', 'offline', 'nopacks', 'singleplayer', 'online', 'background', 'menu', 'quickplay', 'nogames', 'play', 'recent', 'dropphoto', 'badphoto', 'space', 'photos', 'worlds', 'zoom', 'dim', 'blur', 'resetview', 'dragzoom', 'playonce', 'nophotos', 'noworlds', 'noservers2', 'character', 'side', 'left', 'middle', 'right', 'emote', 'animation'];
 const LANG = {
@@ -279,6 +282,16 @@ const ONLINE = {
   ]
 };
 KEYS.push('friends', 'goonline', 'gooffline', 'copyaddress', 'copied', 'getaddress', 'sendaddress', 'needonline', 'whojoins', 'openworld', 'noaddress'); for (const l of Object.keys(LANG)) LANG[l].push(...ONLINE[l]);
+// My Mods: {0} and {1} are filled in by the page
+const MINE = {
+  en_us: ['My Mods', 'Installed', 'Add mods', '{0} needs this mod. Turn {0} off first.', 'Also turned on: {0}', '{0} needs "{1}", which isn\'t here.', '{0} doesn\'t work together with {1}.', '{0} has no version for Minecraft {1}.', 'This mod couldn\'t be added. Check your internet and try again.', 'The file couldn\'t be changed. Close Minecraft and do it in the Space Client app.', 'Changes after a restart', 'To finish, close Minecraft and press Play in the Space Client app.', 'Changes to these mods count from the next time Minecraft starts.'],
+  es_es: ['Mis mods', 'Instalados', 'Añadir mods', '{0} necesita este mod. Desactiva {0} primero.', 'También activado: {0}', '{0} necesita "{1}", que no está aquí.', '{0} no funciona junto con {1}.', '{0} no tiene versión para Minecraft {1}.', 'No se pudo añadir el mod. Revisa tu internet e inténtalo otra vez.', 'No se pudo cambiar el archivo. Cierra Minecraft y hazlo en la app Space Client.', 'Cambia al reiniciar', 'Para terminar, cierra Minecraft y pulsa Jugar en la app Space Client.', 'Los cambios en estos mods cuentan desde el próximo inicio de Minecraft.'],
+  fr_fr: ['Mes mods', 'Installés', 'Ajouter', '{0} a besoin de ce mod. Désactivez d\'abord {0}.', 'Aussi activé : {0}', '{0} a besoin de « {1} », qui n\'est pas là.', '{0} ne fonctionne pas avec {1}.', '{0} n\'a pas de version pour Minecraft {1}.', 'Ce mod n\'a pas pu être ajouté. Vérifiez votre connexion et réessayez.', 'Le fichier n\'a pas pu être modifié. Fermez Minecraft et faites-le dans l\'app Space Client.', 'Change au redémarrage', 'Pour finir, fermez Minecraft et appuyez sur Jouer dans l\'app Space Client.', 'Les changements comptent au prochain démarrage de Minecraft.'],
+  de_de: ['Meine Mods', 'Installiert', 'Mods hinzufügen', '{0} braucht diesen Mod. Schalte zuerst {0} aus.', 'Auch eingeschaltet: {0}', '{0} braucht "{1}", das fehlt hier.', '{0} funktioniert nicht zusammen mit {1}.', '{0} hat keine Version für Minecraft {1}.', 'Der Mod konnte nicht hinzugefügt werden. Prüf dein Internet und versuch es noch einmal.', 'Die Datei konnte nicht geändert werden. Schließ Minecraft und mach es in der Space-Client-App.', 'Ändert sich beim Neustart', 'Zum Abschließen: Minecraft schließen und in der Space-Client-App auf Spielen drücken.', 'Änderungen an diesen Mods gelten ab dem nächsten Start von Minecraft.'],
+  pt_br: ['Meus mods', 'Instalados', 'Adicionar mods', '{0} precisa deste mod. Desative {0} primeiro.', 'Também ativado: {0}', '{0} precisa de "{1}", que não está aqui.', '{0} não funciona junto com {1}.', '{0} não tem versão para o Minecraft {1}.', 'Não foi possível adicionar o mod. Confira sua internet e tente de novo.', 'Não foi possível mudar o arquivo. Feche o Minecraft e faça isso no app Space Client.', 'Muda ao reiniciar', 'Para terminar, feche o Minecraft e aperte Jogar no app Space Client.', 'As mudanças nesses mods valem a partir do próximo início do Minecraft.'],
+  ar_sa: ['موداتي', 'المثبتة', 'إضافة مودات', '{0} يحتاج هذا المود. أوقف {0} أولًا.', 'تم تشغيل أيضًا: {0}', '{0} يحتاج "{1}" وهو غير موجود هنا.', '{0} لا يعمل مع {1}.', 'لا توجد نسخة من {0} لماينكرافت {1}.', 'تعذرت إضافة المود. تحقق من الإنترنت وحاول مرة أخرى.', 'تعذر تغيير الملف. أغلق ماينكرافت وافعل ذلك من تطبيق Space Client.', 'يتغير بعد إعادة التشغيل', 'للإنهاء، أغلق ماينكرافت واضغط العب في تطبيق Space Client.', 'تُطبق التغييرات على هذه المودات عند تشغيل ماينكرافت في المرة القادمة.'],
+};
+KEYS.push('mymods', 'modsin', 'modsadd', 'modneeded', 'modalso', 'modmissing', 'modclash', 'modnofit', 'modfailed', 'modstuck', 'modlater', 'modrestart', 'modwhen', 'themecolor', 'fpsnow', 'fpsaverage', 'fpslow', 'hubhint'); for (const l of Object.keys(LANG)) LANG[l].push(...MINE[l], { en_us: 'Menu color', es_es: 'Color del menú', fr_fr: 'Couleur du menu', de_de: 'Menüfarbe', pt_br: 'Cor do menu', ar_sa: 'لون القائمة' }[l], ...{ en_us: ['Now', 'Average', 'Slowest 1%'], es_es: ['Ahora', 'Media', '1% más lento'], fr_fr: ['Maintenant', 'Moyenne', '1 % le plus lent'], de_de: ['Jetzt', 'Schnitt', 'Langsamste 1%'], pt_br: ['Agora', 'Média', '1% mais lento'], ar_sa: ['الآن', 'المتوسط', 'أبطأ 1%'] }[l], { en_us: 'Drag to move, scroll to resize, right-click for settings', es_es: 'Arrastra para mover, rueda para el tamaño, clic derecho para ajustes', fr_fr: 'Glisse pour déplacer, molette pour la taille, clic droit pour les réglages', de_de: 'Ziehen: bewegen, Mausrad: Größe, Rechtsklick: Einstellungen', pt_br: 'Arraste para mover, role para o tamanho, botão direito para ajustes', ar_sa: 'اسحب للتحريك، مرر لتغيير الحجم، انقر يمينًا للإعدادات' }[l]);
 const Lk = require(path.join(top, 'rocket-launcher', 'src', 'looks.js')), Em = require(path.join(top, 'rocket-launcher', 'src', 'emotes.js'));
 const lookFiles = [[`assets/${id}/looks.json`, JSON.stringify({ looks: Lk.forGame(), emotes: Em.ALL.map(e => ({ id: e.id, name: e.name, price: e.price })) })], ...[...Lk.ALL, ...Em.ALL].map(l => [`assets/${id}/textures/looks/${l.id}.png`, Lk.picture(l)])];
 for (const [l, v] of Object.entries(LANG)) if (v.length !== KEYS.length) throw new Error(`${l} has ${v.length} of ${KEYS.length} words`);
@@ -287,7 +300,7 @@ const J = o => JSON.stringify(o, null, 1);
 for (const [g, v] of Object.entries(GAMES)) {
   const src = path.join(work, 'src-' + g), out = path.join(work, 'out-' + g), fill = s => { const t = s.replace(/\/\*(P|A|X|Y|D|PAN|FOG|TEX)\*\//g, (_, k) => v[k]); return process.env.STRICT ? t.replaceAll('require = 0', 'require = 1') : t; }; fs.mkdirSync(out, { recursive: true });
   for (const f of walk(path.join(__dirname, 'src'))) { const to = path.join(src, path.relative(path.join(__dirname, 'src'), f)); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, fill(fs.readFileSync(f, 'utf8'))); }
-  for (const [n, [target, body]] of Object.entries(mixins)) { const to = path.join(src, pkg, n + '.java'); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, fill(`package ${pkg.replaceAll('/', '.')};\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.*;\n@Mixin(${target}.class) ${body}\n`)); }
+  for (const [n, [target, body]] of Object.entries(mixins)) { const to = path.join(src, pkg, n + '.java'); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, fill(`package ${pkg.replaceAll('/', '.')};\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.*;\n@Mixin(value = ${target}.class${/^(Title|Pause)Mix$/.test(n) ? ", priority = 900" : ""}) ${body}\n`)); }
   const jar = path.join(dot, 'versions', g, g + '.jar'), z = Zip.open(jar);
   for (const f of walk(path.join(__dirname, 'src'))) { const t = fs.readFileSync(f, 'utf8'); if ((t.match(/(run|supply)Async\(/g) || []).length !== (t.match(/, Work\.POOL\)/g) || []).length) throw new Error(`${path.basename(f)}: background work has to use Work.POOL, see Work.java`); }
 const lost = [...new Set(walk(path.join(__dirname, 'src')).flatMap(f => fs.readFileSync(f, 'utf8').match(/"(item|block)\/[a-z0-9_]+"/g) || []))].filter(p => !z.has(`assets/minecraft/textures/${p.slice(1, -1)}.png`)); if (lost.length) throw new Error(`${g} has no picture ${lost}`);
@@ -295,7 +308,7 @@ const lost = [...new Set(walk(path.join(__dirname, 'src')).flatMap(f => fs.readF
   const files = [
     ['META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nFabric-Mapping-Namespace: official\r\n\r\n'],
     ['fabric.mod.json', J({ schemaVersion: 1, id, version: `${VERSION}+${g}`, name: 'Space Client menu', description: 'The Space Client start screen and the Space Mods menu. Press Right Shift in the game to open the menu.', authors: ['Space Client'], icon: `assets/${id}/textures/gui/logo.png`, environment: 'client', mixins: [`${id}.mixins.json`], depends: { fabricloader: '>=0.19.2', minecraft: v.mc, java: '>=25' }, recommends: { 'fabric-api': '*' } })],
-    [`${id}.mixins.json`, J({ required: false, package: pkg.replaceAll('/', '.'), compatibilityLevel: 'JAVA_21', client: Object.keys(mixins), injectors: { defaultRequire: 0 } })], [`assets/${id}/textures/gui/logo.png`, png], [`assets/${id}/textures/gui/boot.png`, boot], ...lookFiles,
+    [`${id}.mixins.json`, J({ required: false, package: pkg.replaceAll('/', '.'), compatibilityLevel: 'JAVA_21', client: Object.keys(mixins), injectors: { defaultRequire: 0 } })], [`assets/${id}/textures/gui/logo.png`, png], [`assets/${id}/textures/gui/boot.png`, boot], [`assets/${id}/textures/gui/rocket.png`, rocketPic], ...lookFiles,
     ...Object.entries(LANG).map(([l, w]) => [`assets/${id}/lang/${l}.json`, J(Object.fromEntries(KEYS.map((k, i) => [`${id}.${k}`, w[i]])))]), ...walk(out).map(f => [path.relative(out, f).replaceAll('\\', '/'), fs.readFileSync(f)]),
   ];
   const to = path.join(top, 'rocket-launcher', 'mods', `${id}-${g}.jar`); fs.writeFileSync(to, makeZip(files)); console.log(`${g}: ${files.length} files, ${fs.statSync(to).size} bytes`);
