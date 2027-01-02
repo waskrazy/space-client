@@ -17,7 +17,8 @@ public final class Mod {
         this.id = id; this.name = name; this.icon = icon; this.text = text; this.get = get; this.set = set;
         toggle = Opt.key("mod." + id, "On and off key", 0, null); def = new boolean[]{on.contains("1"), on.contains("2"), on.contains("3")};
     }
-    public boolean on() { if (get != null) return get.getAsBoolean(); String v = Conf.get(id); return v == null ? def[Conf.profile()] : v.equals("on"); }
+    private boolean was; private int seen = -1;
+    public boolean on() { if (get != null) return get.getAsBoolean(); if (seen != Conf.rev) { String v = Conf.get(id); was = v == null ? def[Conf.profile()] : v.equals("on"); seen = Conf.rev; } return was; }
     public void on(boolean b) { if (set != null) set.accept(b); else Conf.set(id, b ? "on" : "off"); }
     public boolean liked() { return Conf.shared("like." + id, "").equals("yes"); }
     public void like(boolean b) { Conf.share("like." + id, b ? "yes" : "no"); }

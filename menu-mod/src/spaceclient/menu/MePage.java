@@ -23,7 +23,7 @@ public class MePage extends Page {
         return y + (l.size() + c - 1) / c * (bh + 3);
     }
     @Override protected void under(GuiGraphicsExtractor g, int mx, int my) {
-        if (Pics.draw(g, width, height)) g.fill(0, 0, width, height, 0x50080A18); Draw.round(g, x0 - 10, 4, w + 20, height - 8, Draw.PANEL); Draw.mid(g, say("character"), x0 + w / 2, 11, Draw.WHITE);
+        if (Pics.draw(g, width, height)) g.fill(0, 0, width, height, 0x50080A18); Draw.panel(g, x0 - 10, 4, w + 20, height - 8); Draw.mid(g, say("character"), x0 + w / 2, 11, Draw.WHITE);
         Draw.text(g, say("side"), x0, y1 - 11, Draw.SOFT); Draw.text(g, say("emote"), x0, y2 - 11, Draw.SOFT); Draw.text(g, say("animation"), x0, y3 - 11, Draw.SOFT);
     }
 }

@@ -117,6 +117,7 @@ public final class Mods {
         add(new Mod("title", "Space Menu", "item/firework_rocket", "The Space Client start screen. Turn it off to get Minecraft's own back.", "", () -> !Conf.shared("title", "on").equals("off"), b -> Conf.share("title", b ? "on" : "off"))).with(Live.MENU_KEY, Opt.live("Style", Home.STYLES, Home::style, Home::style), Opt.go("Background", "Choose", () -> Page.open(new BackPage(mc().gui.screen()))));
         if (FabricLoader.getInstance().isModLoaded("space-client-icon")) add(new Mod("icon", "Name Icon", "item/diamond", "Shows a small rocket by your name to other Space Client players.", "", IconLink::on, IconLink::set));
         newer();
+        box("logo", "Space Client Logo", Draw.ROCKET, "The Space Client logo in a corner of the screen.", "123", m -> { float k = Draw.markSize(mc().getWindow().getGuiScaledWidth(), true); return new Mod.Box(Math.round(Draw.markWidth() * k), Math.round(14 * k), g -> Draw.mark(g, 0, 0, k)); }).with(Opt.pick("logo", "Corner", 0, "Bottom right", "Bottom left", "Top right"));
         ALL.sort(Comparator.comparing(m -> m.name));
     }
     private static void newer() {
@@ -171,13 +172,13 @@ public final class Mods {
         if (l.isEmpty()) return null; int w = 20; for (ItemStack i : l) if (i.isDamageableItem()) w = Math.max(w, 24 + Draw.width(String.valueOf(i.getMaxDamage())));
         int full = w, h = l.size() * 17 + 2; boolean bg = m.opt("Background") == 0;
         return new Mod.Box(full, h, g -> {
-            if (bg) g.fill(0, 0, full, h, 0x70000000); int y = 1;
+            if (bg) Draw.round(g, 0, 0, full, h, Draw.TILE); int y = 1;
             for (ItemStack i : l) { g.item(i, 2, y); g.itemDecorations(mc().font, i, 2, y); if (i.isDamageableItem()) Draw.text(g, String.valueOf(i.getMaxDamage() - i.getDamageValue()), 21, y + 4, m.color()); y += 17; }
         });
     }
     private static Mod.Box inventory(Mod m) {
         return new Mod.Box(166, 58, g -> {
-            g.fill(0, 0, 166, 58, 0x70000000);
+            Draw.round(g, 0, 0, 166, 58, Draw.TILE);
             for (int i = 0; i < 27; i++) { ItemStack s = mc().player.getInventory().getItem(9 + i); int x = 3 + i % 9 * 18, y = 3 + i / 9 * 18; if (!s.isEmpty()) { g.item(s, x, y); g.itemDecorations(mc().font, s, x, y); } }
         });
     }
@@ -192,15 +193,20 @@ public final class Mods {
             Mod.Box b = m.hud.apply(m); if (b == null && sample) b = Draw.lines(m, List.of(m.name)); if (b == null) continue;
             int w = Math.round(b.w() * m.scale()), h = Math.round(b.h() * m.scale()), px, py; String at = Conf.get(m.id + ".at");
             if (at != null && at.matches("\\d{1,5},\\d{1,5}")) { String[] p = at.split(","); px = Math.round((sw - w) * Math.min(10000, Conf.num(p[0], 0)) / 10000f); py = Math.round((sh - h) * Math.min(10000, Conf.num(p[1], 0)) / 10000f); }
+            else if (m.id.equals("logo")) { int c = m.opt("Corner"); px = c == 1 ? 4 : sw - w - 4; py = c == 2 ? 4 : sh - h - 4; }
             else { if (y + h > sh - (sh > 220 ? 92 : 50) && y > 4) { x += wide + 4; y = 4; wide = 0; } px = x; py = y; y += h + 2; wide = Math.max(wide, w); }
             out.add(new Placed(m, b, px, py, w, h));
         }
         return out;
     }
     static void draw(GuiGraphicsExtractor g, Placed p) { g.pose().pushMatrix(); g.pose().translate(p.x(), p.y()); g.pose().scale(p.m().scale(), p.m().scale()); p.box().draw().accept(g); g.pose().popMatrix(); }
+    /** What stands on the screen is worked out twenty times a second, as often as the game itself changes, and not again for every picture. */
+    private static List<Placed> kept = List.of(); private static long keptAt; private static int keptW, keptH, keptRev; private static Object keptIn;
     public static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = mc(); if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof Page || More.clean() || mc.debugEntries.isOverlayVisible()) return;
-        for (Placed p : layout(g.guiWidth(), g.guiHeight(), false)) draw(g, p);
+        int w = g.guiWidth(), h = g.guiHeight(); long t = System.nanoTime();
+        if (t - keptAt > 50_000_000L || t < keptAt || w != keptW || h != keptH || keptRev != Conf.rev || keptIn != mc.level) { kept = layout(w, h, false); keptAt = t; keptW = w; keptH = h; keptRev = Conf.rev; keptIn = mc.level; }
+        for (Placed p : kept) draw(g, p);
         if (on("hit") && System.currentTimeMillis() - Live.lastHit < 200) {
             int c = get("hit").color(), x = g.guiWidth() / 2, y = g.guiHeight() / 2;
             for (int i = 4; i < 7; i++) for (int a = -1; a < 2; a += 2) for (int b = -1; b < 2; b += 2) g.fill(x + a * i, y + b * i, x + a * i + 1, y + b * i + 1, c);
