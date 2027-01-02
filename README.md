@@ -4,7 +4,7 @@ A launcher for Minecraft Java and Bedrock. Pick any version, add mods, resource 
 
 ## Start it (Windows)
 
-Right-click the zip, choose **Extract All**, open the folder and double-click **Start Space Client**. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. Keep the small black window open while you play; it closes when you close Space Client. To update, extract a newer zip. To remove the app, delete the folder. Your instances and worlds stay either way.
+**With the zip:** right-click the zip, choose **Extract All**, open the folder and double-click **Start Space Client**. The first time it downloads Node.js (about 80 MB) from nodejs.org and checks it. A small black window shows for a moment while it starts. To update, extract a newer zip. To remove the app, delete the folder. Your instances and worlds stay either way.
 
 If you used the older installer, remove that Space Client with **Installed apps** in Windows Settings. Your instances and worlds stay, and the zip finds them.
 
