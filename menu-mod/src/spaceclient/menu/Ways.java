@@ -37,7 +37,7 @@ public final class Ways extends Page {
         for (int i = row; i < Math.min(l.size(), row + n); i++) { Way v = l.get(i); int y = 58 + (i - row) * 20; Btn b = new Btn(x0 + w - 50, y, 50, 18, "Delete", Btn::plain, () -> { List<Way> k = new ArrayList<>(here()); k.remove(v); save(k); fill(); }); rows.add(b); addRenderableWidget(b); }
     }
     @Override protected void under(GuiGraphicsExtractor g, int mx, int my) {
-        Draw.round(g, x0 - 8, 4, w + 16, height - 8, Draw.PANEL); Draw.mid(g, "Waypoints", width / 2, 14, Draw.WHITE); List<Way> l = here(); if (l.isEmpty()) Draw.mid(g, minecraft.player == null ? "Join a world to see its places" : "No places yet", width / 2, 70, Draw.SOFT);
+        Draw.panel(g, x0 - 8, 4, w + 16, height - 8); Draw.mid(g, "Waypoints", width / 2, 14, Draw.WHITE); List<Way> l = here(); if (l.isEmpty()) Draw.mid(g, minecraft.player == null ? "Join a world to see its places" : "No places yet", width / 2, 70, Draw.SOFT);
         for (int i = 0; i < rows.size(); i++) { Way v = l.get(row + i); int y = 58 + i * 20; Draw.round(g, x0, y, w - 54, 18, Draw.CARD); String at = v.at.getX() + " / " + v.at.getY() + " / " + v.at.getZ(); Draw.text(g, Draw.fit(v.name, w - 74 - Draw.width(at)), x0 + 6, y + 5, Draw.WHITE); Draw.text(g, at, x0 + w - 60 - Draw.width(at), y + 5, Draw.SOFT); }
     }
     @Override public boolean mouseScrolled(double x, double y, double h, double v) { if (v != 0) { row += v > 0 ? -1 : 1; fill(); } return true; }

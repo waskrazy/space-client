@@ -31,7 +31,7 @@ public class ServersPage extends Page {
         }
     }
     @Override protected void under(GuiGraphicsExtractor g, int mx, int my) {
-        Draw.round(g, x0 - 8, 4, w + 16, height - 8, Draw.PANEL); Draw.mid(g, say("servers"), width / 2, 16, Draw.WHITE);
+        Draw.panel(g, x0 - 8, 4, w + 16, height - 8); Draw.mid(g, say("servers"), width / 2, 16, Draw.WHITE);
         if (list.isEmpty()) { int y = 60; for (var l : font.split(Component.literal(say("noservers")), w - 20)) { g.text(font, l, x0 + 10, y, Draw.SOFT, false); y += 11; } }
         for (int i = row; i < Math.min(list.size(), row + rows); i++) { Entry e = list.get(i); int y = 36 + (i - row) * 34; Draw.round(g, x0, y, w, 30, Draw.CARD); Draw.text(g, Draw.fit(e.name, w - 70), x0 + 7, y + 5, Draw.WHITE); g.text(font, Draw.fit(e.text.isEmpty() ? e.address : e.text, w - 70), x0 + 7, y + 17, Draw.SOFT, false); }
     }

@@ -77,7 +77,7 @@ public final class More {
     }
 
     // ---- boxes on the screen
-    private static void key(GuiGraphicsExtractor g, String s, int x, int y, int w, int h, boolean on, int c) { g.fill(x, y, x + w, y + h, on ? 0xB0FFFFFF & (0xFF000000 | c) | 0x90000000 : 0x70000000); Draw.mid(g, s, x + w / 2, y + (h - 8) / 2, on ? 0xFF101528 : c); }
+    private static void key(GuiGraphicsExtractor g, String s, int x, int y, int w, int h, boolean on, int c) { Draw.round(g, x, y, w, h, on ? 0xD0FFFFFF & (0xFF000000 | c) : Draw.TILE); Draw.mid(g, s, x + w / 2, y + (h - 8) / 2, on ? 0xFF101528 : c); }
     static Mod.Box keys(Mod m) {
         var o = mc().options; int c = m.color(); boolean clicks = m.opt("Mouse buttons") == 0, space = m.opt("Space bar") == 0; int h = 41 + (clicks ? 22 : 0) + (space ? 14 : 0);
         return new Mod.Box(65, h, g -> {
@@ -86,12 +86,12 @@ public final class More {
         });
     }
     static Mod.Box mouse(Mod m) {
-        int c = m.color(); return new Mod.Box(44, 44, g -> { g.fill(0, 0, 44, 44, 0x70000000); g.fill(21, 4, 22, 40, 0x40FFFFFF); g.fill(4, 21, 40, 22, 0x40FFFFFF); mx *= .8; my *= .8; int x = 21 + (int) Math.clamp(mx * .25, -18, 18), y = 21 + (int) Math.clamp(my * .25, -18, 18); g.fill(x - 2, y - 2, x + 3, y + 3, c); });
+        int c = m.color(); return new Mod.Box(44, 44, g -> { Draw.round(g, 0, 0, 44, 44, Draw.TILE); g.fill(21, 4, 22, 40, 0x40FFFFFF); g.fill(4, 21, 40, 22, 0x40FFFFFF); mx *= .8; my *= .8; int x = 21 + (int) Math.clamp(mx * .25, -18, 18), y = 21 + (int) Math.clamp(my * .25, -18, 18); g.fill(x - 2, y - 2, x + 3, y + 3, c); });
     }
     static Mod.Box count(Mod m, List<Item> what) {
         var v = mc().player.getInventory(); List<ItemStack> l = new ArrayList<>(); List<Integer> n = new ArrayList<>(); for (Item i : what) { int k = 0; for (int s = 0; s < v.getContainerSize(); s++) if (v.getItem(s).is(i)) k += v.getItem(s).getCount(); if (k > 0) { l.add(new ItemStack(i)); n.add(k); } }
         if (l.isEmpty()) return null; int w = 24; for (int k : n) w = Math.max(w, 26 + Draw.width(String.valueOf(k))); int full = w, h = l.size() * 17 + 2; boolean bg = m.opt("Background") == 0;
-        return new Mod.Box(full, h, g -> { if (bg) g.fill(0, 0, full, h, 0x70000000); for (int i = 0; i < l.size(); i++) { g.item(l.get(i), 2, 1 + i * 17); Draw.text(g, String.valueOf(n.get(i)), 21, 5 + i * 17, m.color()); } });
+        return new Mod.Box(full, h, g -> { if (bg) Draw.round(g, 0, 0, full, h, Draw.TILE); for (int i = 0; i < l.size(); i++) { g.item(l.get(i), 2, 1 + i * 17); Draw.text(g, String.valueOf(n.get(i)), 21, 5 + i * 17, m.color()); } });
     }
     /** Your character on the screen. The game draws it at a real place, so work out where this box is. */
     static Mod.Box me(Mod m) {

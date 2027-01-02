@@ -22,7 +22,7 @@ public class PacksPage extends Page {
     public record Pack(String id, String name, String text) { }
     private static final int ROW = 34, STEP = 30; private static final long BIG = 600L << 20;
     private static final int[] TILES = {0xFF7C5CFF, 0xFF3B8FF0, 0xFF2BA866, 0xFFD9772B, 0xFFC2477F, 0xFF2A9DA8};
-    private static final HttpClient WEB = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
+    static final HttpClient WEB = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
     private static final ExecutorService WORK = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "Space Client packs"); t.setDaemon(true); return t; });
     private final List<Pack> list = new ArrayList<>(); private final Map<String, String> state = new HashMap<>(); private final List<Btn> shown = new ArrayList<>();
     private Set<String> have; private String find = "", problem = ""; private boolean loading, more = true, changed; private int row, rows, x0, w, offset, turn, pause = -1;
@@ -32,11 +32,11 @@ public class PacksPage extends Page {
     public String problem() { return problem; }
 
     // ---- the internet part, never on the game's own thread
-    private static HttpRequest.Builder ask(String path) { return HttpRequest.newBuilder(URI.create(System.getProperty("spaceclient.packs", "https://api.modrinth.com/v2") + path)).timeout(Duration.ofSeconds(20)).header("User-Agent", "space-client-menu (Minecraft mod)"); }
-    private static JsonElement read(HttpRequest q) throws Exception { HttpResponse<String> r = WEB.send(q, HttpResponse.BodyHandlers.ofString()); if (r.statusCode() != 200) throw new java.io.IOException("answer " + r.statusCode()); return JsonParser.parseString(r.body()); }
-    private static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
-    private static String mc() { return SharedConstants.getCurrentVersion().name(); }
-    private static String hash(Path p, String kind) throws Exception {
+    static HttpRequest.Builder ask(String path) { return HttpRequest.newBuilder(URI.create(System.getProperty("spaceclient.packs", "https://api.modrinth.com/v2") + path)).timeout(Duration.ofSeconds(20)).header("User-Agent", "space-client-menu (Minecraft mod)"); }
+    static JsonElement read(HttpRequest q) throws Exception { HttpResponse<String> r = WEB.send(q, HttpResponse.BodyHandlers.ofString()); if (r.statusCode() != 200) throw new java.io.IOException("answer " + r.statusCode()); return JsonParser.parseString(r.body()); }
+    static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
+    static String mc() { return SharedConstants.getCurrentVersion().name(); }
+    static String hash(Path p, String kind) throws Exception {
         MessageDigest d = MessageDigest.getInstance(kind); try (var in = Files.newInputStream(p)) { byte[] b = new byte[1 << 16]; for (int n; (n = in.read(b)) > 0; ) d.update(b, 0, n); } return HexFormat.of().formatHex(d.digest());
     }
     /** Which Modrinth packs are in the folder already. Only fingerprints of the files are sent. */
@@ -111,7 +111,7 @@ public class PacksPage extends Page {
         }
     }
     @Override protected void under(GuiGraphicsExtractor g, int mx, int my) {
-        Draw.round(g, x0 - 8, 2, w + 16, height - 4, Draw.PANEL); Draw.text(g, Draw.fit(Component.translatable("resourcePack.title").getString(), w - 130), x0, 11, Draw.WHITE); g.text(font, "modrinth.com", x0 + w - font.width("modrinth.com"), 31, Draw.SOFT, false);
+        Draw.panel(g, x0 - 8, 2, w + 16, height - 4); Draw.text(g, Draw.fit(Component.translatable("resourcePack.title").getString(), w - 130), x0, 11, Draw.WHITE); g.text(font, "modrinth.com", x0 + w - font.width("modrinth.com"), 31, Draw.SOFT, false);
         if (list.isEmpty()) { String t = say(loading || pause >= 0 ? "loading" : problem.isEmpty() ? "nopacks" : "offline"); int y = 70; for (var l : font.split(Component.literal(t), w - 20)) { g.text(font, l, x0 + 10, y, Draw.SOFT, false); y += 11; } }
         for (int i = row; i < Math.min(list.size(), row + rows); i++) {
             Pack p = list.get(i); int y = 46 + (i - row) * ROW; Draw.round(g, x0, y, w, ROW - 4, my >= y && my < y + ROW - 4 && mx >= x0 && mx < x0 + w ? Draw.CARD_HOT : Draw.CARD); Draw.round(g, x0 + 5, y + 5, 20, 20, TILES[Math.floorMod(p.id.hashCode(), TILES.length)]);

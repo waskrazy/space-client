@@ -10,10 +10,10 @@ import net.minecraft.network.chat.Component;
 
 /** The Space Mods menu: a card for every mod, with a look at what it does. Click a card to turn it on or off. */
 public class ModsPage extends Menu {
-    private static final int GAP = 5, CH = 54;
+    private static final int GAP = 5, CH = 60;
     private static final Set<String> VISUAL = Set.of("armorbar", "bossbar", "brightness", "camera", "crosshair", "chat", "fog", "dark", "fov", "hitbox", "hit", "scoreboard", "tablist", "title", "icon", "weather", "daytime", "toasts", "tooltips", "uiscale", "viewmodel", "titles", "beams", "nametags", "nick", "itemphysics", "light", "joining", "pausemenu", "startup", "lowfire", "looks", "attackindicator", "autohide", "shulker", "tnt", "despawn");
     /** What a card shows for things that are only words on the screen. */
-    private static final Map<String, String> SAMPLE = Map.ofEntries(Map.entry("fps", "144 FPS"), Map.entry("cps", "8 | 3 CPS"), Map.entry("coordinates", "XYZ 128 / 64 / -32"), Map.entry("ping", "32 ms"), Map.entry("time", "12:45"), Map.entry("potions", "Speed II 1:30"), Map.entry("direction", "North 180\u00b0"), Map.entry("combo", "5 hits"), Map.entry("reach", "2.98 blocks"), Map.entry("speed", "5.61 blocks/s"), Map.entry("tps", "20.0 TPS"), Map.entry("playtime", "Played 1:24:09"), Map.entry("system", "Memory 42%"), Map.entry("saturation", "Saturation 12.8"), Map.entry("server", "play.example.net"), Map.entry("stopwatch", "0:42"), Map.entry("hearts", "18 / 20 HP"), Map.entry("itemcounter", "64 x Oak Log"), Map.entry("sprint", "Sprint: on"), Map.entry("day", "Day 27"), Map.entry("blocks", "192 blocks"), Map.entry("active", "12 mods on"), Map.entry("damage", "Cow 6 / 10"), Map.entry("lowitem", "Sword: 40 left"), Map.entry("blockindicator", "Grass Block"));
+    static final Map<String, String> SAMPLE = Map.ofEntries(Map.entry("fps", "144 FPS"), Map.entry("cps", "8 | 3 CPS"), Map.entry("coordinates", "XYZ 128 / 64 / -32"), Map.entry("ping", "32 ms"), Map.entry("time", "12:45"), Map.entry("potions", "Speed II 1:30"), Map.entry("direction", "North 180\u00b0"), Map.entry("combo", "5 hits"), Map.entry("reach", "2.98 blocks"), Map.entry("speed", "5.61 blocks/s"), Map.entry("tps", "20.0 TPS"), Map.entry("playtime", "Played 1:24:09"), Map.entry("system", "Memory 42%"), Map.entry("saturation", "Saturation 12.8"), Map.entry("server", "play.example.net"), Map.entry("stopwatch", "0:42"), Map.entry("hearts", "18 / 20 HP"), Map.entry("itemcounter", "64 x Oak Log"), Map.entry("sprint", "Sprint: on"), Map.entry("day", "Day 27"), Map.entry("blocks", "192 blocks"), Map.entry("active", "12 mods on"), Map.entry("damage", "Cow 6 / 10"), Map.entry("lowitem", "Sword: 40 left"), Map.entry("blockindicator", "Grass Block"));
     private static int tab, row; private static String find = "";
     private final List<Btn> cards = new ArrayList<>(); private EditBox search; private int top, rows, cols, cardW, total;
     public ModsPage(Screen back) { super(back, "Space Mods"); }
@@ -33,13 +33,13 @@ public class ModsPage extends Menu {
         for (Btn b : cards) removeWidget(b); cards.clear(); List<Mod> l = shown(); total = (l.size() + cols - 1) / cols; row = Math.clamp(row, 0, Math.max(0, total - rows));
         for (int i = row * cols; i < Math.min(l.size(), (row + rows) * cols); i++) {
             Mod m = l.get(i); int x = cx + i % cols * (cardW + GAP), y = top + (i / cols - row) * (CH + GAP);
-            card(new Btn(x + 3, y + 3, 14, 12, m.name + ": " + say("settings"), ModsPage::sliders, () -> open(new ModPage(this, m))));
+            card(new Btn(x + 5, y + CH - 18, 16, 13, m.name + ": " + say("settings"), ModsPage::sliders, () -> open(new ModPage(this, m))));
             card(new Btn(x + cardW - 14, y + 4, 11, 10, m.name + ": " + say("favorite"), (g, b, hot) -> Draw.heart(g, b.getX() + 1, b.getY() + 1, m.liked() ? 0xFFFF5C7A : hot ? 0xFFAAB3D0 : 0xFF4A5478), () -> { m.like(!m.liked()); if (tab == 5) fill(); }));
             card(new Btn(x, y, cardW, CH, m.name, (g, b, hot) -> { }, () -> { m.on(!m.on()); if (m.id.equals("stopwatch") && !m.on()) Live.clearWatch(); if (tab == 1) fill(); }));
         }
     }
     private static void sliders(GuiGraphicsExtractor g, Btn b, boolean hot) {
-        int x = b.getX(), y = b.getY(); Draw.round(g, x, y, 14, 12, hot ? 0xFF4A5688 : Draw.OFF);
+        int x = b.getX(), y = b.getY(); Draw.round(g, x, y, 16, 13, hot ? 0xFF4A5688 : Draw.OFF); x++;
         for (int k = 0; k < 3; k++) { g.fill(x + 2, y + 3 + k * 3, x + 12, y + 4 + k * 3, 0xFF7A84A8); int n = x + new int[]{4, 8, 6}[k]; g.fill(n, y + 2 + k * 3, n + 2, y + 5 + k * 3, Draw.WHITE); }
     }
     private void card(Btn b) { cards.add(b); addRenderableWidget(b); }
@@ -49,14 +49,14 @@ public class ModsPage extends Menu {
         List<Mod> l = shown(); if (l.isEmpty()) Draw.mid(g, say("nothing"), cx + cw / 2, top + 40, Draw.SOFT);
         for (int i = row * cols; i < Math.min(l.size(), (row + rows) * cols); i++) {
             Mod m = l.get(i); int x = cx + i % cols * (cardW + GAP), y = top + (i / cols - row) * (CH + GAP); boolean on = m.on(), hot = mx >= x && mx < x + cardW && my >= y && my < y + CH;
-            Draw.round(g, x, y, cardW, CH, hot ? Draw.CARD_HOT : Draw.CARD); Draw.round(g, x, y + CH - 15, cardW, 15, on ? hot ? 0xFF937AFF : Draw.ACCENT : hot ? 0xFF3D4668 : 0xFF2A3152); Draw.mid(g, Draw.fit(m.name, cardW - 8), x + cardW / 2, y + CH - 11, on ? Draw.WHITE : Draw.SOFT); show(g, m, x, y);
+            Draw.round(g, x, y, cardW, CH, on ? hot ? Draw.hot() : Draw.mix(Draw.ACCENT, 0xFF141931, .35f) : hot ? 0xFF55608F : 0xFF262D4E); Draw.round(g, x + 1, y + 1, cardW - 2, CH - 2, on ? Draw.mix(0xFF141931, Draw.ACCENT, hot ? .3f : .2f) : hot ? 0xFF1E2444 : 0xFF141931); Draw.text(g, Draw.fit(m.name, cardW - 24), x + 6, y + 6, on ? Draw.WHITE : Draw.SOFT); int bw = cardW - 30, c = on ? Draw.GREEN : 0xFF2A3152; Draw.round(g, x + 25, y + CH - 18, bw, 13, hot ? Draw.mix(c, 0xFFFFFFFF, .15f) : c); Draw.mid(g, Draw.fit(say(on ? "enabled" : "disabled"), bw - 4), x + 25 + bw / 2, y + CH - 15, on ? Draw.WHITE : Draw.SOFT); show(g, m, x, y);
         }
         bar(g, px + pw - 6, top, rows * (CH + GAP) - GAP, row, rows, total);
     }
     /** What it looks like in the game, or its picture. */
     private void show(GuiGraphicsExtractor g, Mod m, int x, int y) {
-        int mid = x + cardW / 2, my = y + (CH - 15) / 2 + 1; String s = SAMPLE.get(m.id);
-        if (s != null) { int w = Draw.width(s) + 8; float k = Math.min(1, (cardW - 38f) / w); if (k > .55f) { g.pose().pushMatrix(); g.pose().translate(mid - w * k / 2, my - 7 * k); g.pose().scale(k, k); Draw.round(g, 0, 0, w, 14, 0x90000000); Draw.text(g, s, 4, 3, m.opt("Color") > 0 ? m.color() : Draw.WHITE); g.pose().popMatrix(); return; } }
+        int mid = x + cardW / 2, my = y + 29; String s = SAMPLE.get(m.id);
+        if (s != null) { int w = Draw.width(s) + 8; float k = Math.min(1, (cardW - 12f) / w); if (k > .55f) { g.pose().pushMatrix(); g.pose().translate(mid - w * k / 2, my - 7 * k); g.pose().scale(k, k); Draw.round(g, 0, 0, w, 14, 0x90000000); Draw.text(g, s, 4, 3, m.opt("Color") > 0 ? m.color() : Draw.WHITE); g.pose().popMatrix(); return; } }
         if (m.id.equals("keystrokes")) { String[] k = {"W", "A", "S", "D"}; int[][] at = {{-6, -13}, {-19, 0}, {-6, 0}, {7, 0}}; for (int i = 0; i < 4; i++) { Draw.round(g, mid + at[i][0], my + at[i][1], 12, 12, i == 0 ? 0xD0FFFFFF : 0x90000000); g.text(font, k[i], mid + at[i][0] + 3, my + at[i][1] + 2, i == 0 ? 0xFF101528 : -1, false); } return; }
         if (m.id.equals("armorstatus")) { String[] p = {"item/diamond_helmet", "item/diamond_chestplate", "item/diamond_leggings", "item/diamond_boots"}; for (int i = 0; i < 4; i++) Draw.pic(g, p[i], mid - 26 + i * 13, my - 6, 13, 13); return; }
         if (m.id.equals("crosshair")) { g.fill(mid - 6, my, mid + 7, my + 1, m.color()); g.fill(mid, my - 6, mid + 1, my + 7, m.color()); return; }
