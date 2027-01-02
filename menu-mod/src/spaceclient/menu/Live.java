@@ -48,7 +48,7 @@ public final class Live {
         }
         Recent.stop(); if (mc.getSingleplayerServer() != null) { server = null; address = null; }
         if (world != mc.level) { world = mc.level; was = null; }
-        if (free && menu) { Page.open(new ModsPage(null)); return; }
+        if (free && menu) { Page.open(new MovePage(null, true)); return; }
         for (Mod m : Mods.ALL) if (m.toggle.code() > 0 && pressed(m.toggle) && free) { m.on(!m.on()); mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(m.name + ": " + Page.say(m.on() ? "enabled" : "disabled")), false); }
         More.tick(mc, free);
         if (free && watch && Mods.on("stopwatch")) { if (watchStart == 0) watchStart = System.currentTimeMillis(); else { watchSum = watch(); watchStart = 0; } }

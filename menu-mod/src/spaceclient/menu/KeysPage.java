@@ -29,7 +29,7 @@ public class KeysPage extends Page {
             rows.add(b); addRenderableWidget(b);
         }
     }
-    @Override protected void under(GuiGraphicsExtractor g, int mx, int my) { Draw.round(g, x0 - 8, 4, w + 16, height - 8, Draw.PANEL); Draw.mid(g, "Keybind Search", width / 2, 12, Draw.WHITE); if (rows.isEmpty()) Draw.mid(g, "No keys found", width / 2, 70, Draw.SOFT); }
+    @Override protected void under(GuiGraphicsExtractor g, int mx, int my) { Draw.panel(g, x0 - 8, 4, w + 16, height - 8); Draw.mid(g, "Keybind Search", width / 2, 12, Draw.WHITE); if (rows.isEmpty()) Draw.mid(g, "No keys found", width / 2, 70, Draw.SOFT); }
     @Override public boolean keyPressed(KeyEvent e) {
         if (waiting == null) return super.keyPressed(e);
         waiting.setKey(e.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(e)); KeyMapping.resetMapping(); minecraft.options.save(); waiting = null; return true;
